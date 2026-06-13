@@ -1,0 +1,21 @@
+{
+  "name": "novara-server",
+  "version": "1.0.0",
+  "description": "Novara property platform API (SQLite or Supabase)",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "seed:supabase": "node seed-supabase.js",
+    "test:api": "node test-api.js"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.49.1",
+    "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.7.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
