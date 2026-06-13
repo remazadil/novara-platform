@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Properties — Novara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #C9A961;
+            --primary-dark: #A8843A;
+            --primary-light: #E5C896;
+            --violet: #D4AF37;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --warning: #F59E0B;
+            --dark: #0F172A;
+            --dark-2: #1E293B;
+            --gray-700: #374151;
+            --gray-500: #6B7280;
+            --gray-100: #F5EFE0;
+            --light: #FBF8F0;
+            --white: #FFFFFF;
+            --gradient-primary: linear-gradient(135deg, #D4AF37 0%, #C9A961 50%, #A8843A 100%);
+            --gradient-soft: linear-gradient(135deg, #FBF8F0 0%, #F5E6D3 100%);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+            --shadow-xl: 0 24px 60px rgba(201, 169, 97, 0.20);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--light); color: var(--dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.dark { background: var(--dark); color: var(--light); }
+        body.dark .navbar { background: rgba(15, 23, 42, 0.85); border-bottom-color: rgba(255,255,255,0.08); }
+        body.dark .nav-links a { color: #E2E8F0; }
+        body.dark .property-card,
+        body.dark .stat-card,
+        body.dark .modal-content { background: var(--dark-2); border-color: rgba(255,255,255,0.06); }
+
+        ::selection { background: var(--primary); color: white; }
+
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        }
+
+        .nav-container {
+            max-width: 1280px; margin: 0 auto;
+            padding: 1.1rem 2rem;
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem; font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-decoration: none;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.1rem;
+            -webkit-text-fill-color: white;
+        }
+
+        .nav-links { display: flex; gap: 2.2rem; align-items: center; }
+        .nav-links a {
+            text-decoration: none; color: var(--gray-700);
+            font-weight: 500; font-size: 0.95rem;
+            transition: var(--transition); position: relative;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a.active { color: var(--primary); }
+        .nav-links a.active::after {
+            content: ''; position: absolute; bottom: -6px; left: 0;
+            width: 100%; height: 2px;
+            background: var(--gradient-primary); border-radius: 2px;
+        }
+
+        .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+
+        .dark-mode-toggle {
+            background: transparent;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            width: 40px; height: 40px;
+            border-radius: 10px; font-size: 1.1rem;
+            cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        body.dark .dark-mode-toggle { border-color: rgba(255,255,255,0.1); color: var(--light); }
+
+        .btn {
+            padding: 0.7rem 1.4rem;
+            border-radius: 10px; border: none;
+            cursor: pointer; font-weight: 600;
+            font-size: 0.92rem; font-family: inherit;
+            transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-primary {
+            background: var(--gradient-primary); color: white;
+            box-shadow: 0 8px 20px rgba(201, 169, 97, 0.35);
+        }
+        .btn-primary:hover { transform: translateY(-2px); }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid rgba(15, 23, 42, 0.12);
+            color: var(--dark);
+        }
+        body.dark .btn-outline { border-color: rgba(255,255,255,0.15); color: var(--light); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1); color: var(--danger);
+        }
+        .btn-danger:hover { background: var(--danger); color: white; }
+        .btn-sm { padding: 0.45rem 0.85rem; font-size: 0.82rem; }
+
+        .user-chip {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: var(--gradient-soft); color: var(--primary-dark);
+            padding: 0.4rem 0.85rem 0.4rem 0.4rem;
+            border-radius: 100px; font-weight: 600; font-size: 0.88rem;
+        }
+        body.dark .user-chip { background: rgba(201, 169, 97, 0.18); }
+        a.user-chip { text-decoration: none; cursor: pointer; }
+        a.user-chip:hover { opacity: 0.88; }
+        .user-chip .avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--gradient-primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; font-weight: 700;
+        }
+
+        /* Page */
+        .page-hero {
+            max-width: 1280px;
+            margin: 2.5rem auto 1.5rem;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .page-hero h1 {
+            font-size: clamp(1.75rem, 3vw, 2.4rem);
+            font-weight: 800; letter-spacing: -0.02em;
+            margin-bottom: 0.25rem;
+        }
+        .page-hero p { color: var(--gray-500); }
+
+        .stats-bar {
+            max-width: 1280px;
+            margin: 0 auto 2rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: var(--radius-md);
+            padding: 1.25rem;
+            border: 1px solid rgba(15,23,42,0.05);
+            display: flex; align-items: center; gap: 1rem;
+        }
+
+        .stat-card-icon {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            background: var(--gradient-soft);
+            color: var(--primary-dark);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        body.dark .stat-card-icon { background: rgba(201,169,97,0.18); color: var(--primary); }
+
+        .stat-card-num {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.5rem; font-weight: 700;
+            line-height: 1;
+        }
+        .stat-card-label {
+            font-size: 0.82rem; color: var(--gray-500);
+            margin-top: 0.2rem;
+        }
+
+        /* Properties */
+        .properties-section {
+            max-width: 1280px;
+            margin: 0 auto 4rem;
+            padding: 0 2rem;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid rgba(15,23,42,0.05);
+            transition: var(--transition);
+            display: flex; flex-direction: column;
+        }
+
+        .property-card:hover {
+            transform: translateY(-6px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .property-image-wrap {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .property-image {
+            height: 100%;
+            background: var(--gradient-primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 4.5rem;
+            position: relative;
+        }
+        .property-image::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.2), transparent 60%);
+        }
+
+        .property-image img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+
+        .property-photo-count {
+            position: absolute;
+            bottom: 0.75rem; right: 0.75rem;
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 0.3rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            backdrop-filter: blur(4px);
+            display: flex; align-items: center; gap: 0.3rem;
+            z-index: 2;
+        }
+
+        .property-status {
+            position: absolute;
+            top: 0.75rem; left: 0.75rem;
+            background: var(--secondary);
+            color: white;
+            padding: 0.3rem 0.85rem;
+            border-radius: 100px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            z-index: 2;
+        }
+        .property-status.draft { background: var(--warning); }
+
+        .property-info {
+            padding: 1.25rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .property-info h3 {
+            font-size: 1.1rem; font-weight: 700;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.4rem;
+        }
+
+        .property-info .location {
+            color: var(--gray-500);
+            font-size: 0.88rem;
+            margin-bottom: 0.85rem;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+
+        .property-info .price {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 1.3rem;
+            color: var(--primary-dark);
+            margin-bottom: 1rem;
+        }
+
+        .property-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: auto;
+        }
+
+        .property-actions .btn { flex: 1; justify-content: center; }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 5rem 2rem;
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 2px dashed rgba(201,169,97,0.25);
+        }
+        body.dark .empty-state { background: var(--dark-2); }
+
+        .empty-icon {
+            width: 100px; height: 100px;
+            margin: 0 auto 1.25rem;
+            background: var(--gradient-soft);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+        }
+        body.dark .empty-icon { background: rgba(201,169,97,0.15); }
+
+        .empty-state h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .empty-state p { color: var(--gray-500); margin-bottom: 1.5rem; max-width: 400px; margin-left: auto; margin-right: auto; }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(15,23,42,0.6);
+            backdrop-filter: blur(8px);
+            z-index: 1000;
+            align-items: center; justify-content: center;
+            padding: 1.5rem;
+            overflow-y: auto;
+        }
+        .modal.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalIn 0.4s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            border-bottom: 1px solid rgba(15,23,42,0.06);
+            display: flex; justify-content: space-between; align-items: center;
+            position: sticky; top: 0;
+            background: white;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            z-index: 1;
+        }
+        body.dark .modal-header { background: var(--dark-2); border-bottom-color: rgba(255,255,255,0.06); }
+
+        .modal-header h3 {
+            font-size: 1.25rem; font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .modal-close {
+            width: 32px; height: 32px;
+            background: var(--gray-100); border: none; border-radius: 50%;
+            cursor: pointer; transition: var(--transition);
+            color: var(--dark);
+        }
+        body.dark .modal-close { background: rgba(255,255,255,0.08); color: var(--light); }
+        .modal-close:hover { background: var(--danger); color: white; transform: rotate(90deg); }
+
+        .modal-body { padding: 1.5rem; }
+
+        .form-group { margin-bottom: 1.1rem; }
+        .form-label {
+            display: block;
+            font-size: 0.88rem; font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1.5px solid rgba(15,23,42,0.1);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+            background: white;
+            color: var(--dark);
+        }
+        body.dark .form-input,
+        body.dark .form-select,
+        body.dark .form-textarea {
+            background: var(--dark); color: var(--light);
+            border-color: rgba(255,255,255,0.1);
+        }
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(201,169,97,0.15);
+        }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem; }
+
+        /* Image uploader */
+        .image-upload-zone {
+            border: 2px dashed rgba(201,169,97,0.4);
+            background: var(--gradient-soft);
+            border-radius: var(--radius-md);
+            padding: 1.75rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        body.dark .image-upload-zone { background: rgba(201,169,97,0.08); }
+        .image-upload-zone:hover {
+            border-color: var(--primary);
+            background: rgba(201,169,97,0.1);
+        }
+        .image-upload-zone.dragging {
+            background: rgba(201,169,97,0.18);
+            border-color: var(--primary-dark);
+        }
+        .image-upload-icon {
+            width: 56px; height: 56px;
+            background: var(--gradient-primary);
+            color: white;
+            border-radius: 14px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.4rem;
+            margin: 0 auto 0.75rem;
+        }
+        .image-upload-zone h4 { font-size: 0.98rem; margin-bottom: 0.25rem; }
+        .image-upload-zone p { font-size: 0.82rem; color: var(--gray-500); }
+
+        .image-preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+            gap: 0.65rem;
+            margin-top: 1rem;
+        }
+
+        .image-preview {
+            position: relative;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            aspect-ratio: 1;
+            border: 2px solid rgba(15,23,42,0.06);
+        }
+        .image-preview img {
+            width: 100%; height: 100%;
+            object-fit: cover;
+        }
+        .image-preview .remove {
+            position: absolute; top: 6px; right: 6px;
+            width: 26px; height: 26px;
+            background: rgba(239,68,68,0.95);
+            color: white;
+            border: none; border-radius: 50%;
+            cursor: pointer;
+            font-size: 0.7rem;
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition);
+        }
+        .image-preview .remove:hover { transform: scale(1.15); }
+        .image-preview.primary::before {
+            content: 'COVER';
+            position: absolute; top: 6px; left: 6px;
+            background: var(--gradient-primary);
+            color: white;
+            font-size: 0.65rem; font-weight: 700;
+            padding: 3px 7px;
+            border-radius: 100px;
+            letter-spacing: 0.05em;
+            z-index: 1;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--dark); color: white;
+            padding: 1rem 1.5rem; border-radius: var(--radius-md);
+            z-index: 9999; box-shadow: var(--shadow-lg);
+            display: flex; align-items: center; gap: 0.75rem;
+            font-weight: 500;
+            animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid var(--secondary);
+        }
+        .toast.error { border-left-color: var(--danger); }
+        @keyframes toastIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .access-denied {
+            max-width: 500px;
+            margin: 5rem auto;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+        .access-denied .empty-icon { color: var(--danger); }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .form-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon"><i class="fas fa-home"></i></span>
+                Novara
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="listings.html">Explore</a>
+                <a href="my-properties.html" class="active">My Properties</a>
+                <a href="messages.html"><i class="fas fa-message"></i> Messages</a>
+            </div>
+            <div class="nav-actions">
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()" id="darkModeBtn"><i class="fas fa-moon"></i></button>
+                <div id="authButtons" style="display:flex;gap:0.5rem;align-items:center;"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="mainContent"></div>
+
+    <!-- Add/Edit Property Modal -->
+    <div class="modal" id="propertyModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Add New Property</h3>
+                <button class="modal-close" onclick="closeModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="propertyForm" onsubmit="return savePropertyForm(event)">
+                    <input type="hidden" id="editId" value="">
+
+                    <div class="form-group">
+                        <label class="form-label">Property Title</label>
+                        <input type="text" id="pTitle" class="form-input" required placeholder="e.g. Cozy Studio Near SQU">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Price (OMR/month)</label>
+                            <input type="number" id="pPrice" class="form-input" required placeholder="450">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Property Type</label>
+                            <select id="pType" class="form-select">
+                                <option value="studio">Studio</option>
+                                <option value="apartment">Apartment</option>
+                                <option value="room">Room</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Location</label>
+                        <input type="text" id="pLocation" class="form-input" required placeholder="e.g. Near SQU, Al Khoudh">
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea id="pDescription" class="form-textarea" rows="3" placeholder="Describe what makes this property special..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Property Images</label>
+                        <div class="image-upload-zone" id="uploadZone" onclick="document.getElementById('fileInput').click()">
+                            <div class="image-upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+                            <h4>Click to upload or drag & drop</h4>
+                            <p>PNG, JPG up to 5MB · First image becomes cover</p>
+                        </div>
+                        <input type="file" id="fileInput" accept="image/*" multiple style="display:none;" onchange="handleFiles(this.files)">
+                        <div class="image-preview-grid" id="imagePreview"></div>
+                    </div>
+
+                    <div style="display:flex;gap:0.75rem;margin-top:1.5rem;">
+                        <button type="button" class="btn btn-outline" onclick="closeModal()" style="flex:1;justify-content:center;">Cancel</button>
+                        <button type="submit" class="btn btn-primary" style="flex:2;justify-content:center;">
+                            <i class="fas fa-check"></i> <span id="saveLabel">Add Property</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- View Images Modal -->
+    <div class="modal" id="galleryModal">
+        <div class="modal-content" style="max-width:800px;">
+            <div class="modal-header">
+                <h3>Property Photos</h3>
+                <button class="modal-close" onclick="closeGalleryModal()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="modal-body" id="galleryContent"></div>
+        </div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script>
+        let currentUser = localStorage.getItem('currentUser');
+        let currentUserData = currentUser ? JSON.parse(currentUser) : null;
+        let uploadedImages = [];
+        let myPropertiesCache = [];
+
+        function ensureOwnerAccess() {
+            if (!NovaraAPI.getToken()) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="access-denied">
+                        <div class="empty-icon"><i class="fas fa-database"></i></div>
+                        <h2>Server login required</h2>
+                        <p>Properties are saved in the database. Please log in again after starting the server.</p>
+                        <a href="login.html" class="btn btn-primary">Login</a>
+                    </div>`;
+                return false;
+            }
+            if (!currentUserData) {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="access-denied">
+                        <div class="empty-icon"><i class="fas fa-lock"></i></div>
+                        <h2>Login Required</h2>
+                        <p>You need to login as a property owner to access this page.</p>
+                        <a href="login.html" class="btn btn-primary"><i class="fas fa-right-to-bracket"></i> Login</a>
+                    </div>`;
+                return false;
+            }
+            if (currentUserData.role !== 'owner' && currentUserData.role !== 'admin' && currentUserData.role !== 'landlord') {
+                document.getElementById('mainContent').innerHTML = `
+                    <div class="access-denied">
+                        <div class="empty-icon"><i class="fas fa-ban"></i></div>
+                        <h2>Owners Only</h2>
+                        <p>This page is for property owners. Your current role is <strong>${currentUserData.role}</strong>.</p>
+                        <a href="index.html" class="btn btn-primary"><i class="fas fa-home"></i> Back to Home</a>
+                    </div>`;
+                return false;
+            }
+            return true;
+        }
+
+        async function fetchMyProperties() {
+            try {
+                const data = await NovaraAPI.getMyProperties();
+                myPropertiesCache = data.properties.map((p) => ({
+                    id: p.id,
+                    title: p.title,
+                    price: p.price,
+                    location: p.location,
+                    description: p.description,
+                    type: p.type,
+                    images: p.images || [],
+                    ownerEmail: p.ownerEmail,
+                    ownerName: p.ownerName,
+                    status: p.status,
+                    views: p.views || 0,
+                    rating: p.rating || 0
+                }));
+            } catch (e) {
+                showToast(e.message || 'Load failed — start server: cd server && npm start', 'error');
+                myPropertiesCache = [];
+            }
+        }
+
+        function getMyProperties() {
+            return myPropertiesCache;
+        }
+
+        async function renderPage() {
+            await fetchMyProperties();
+            if (!ensureOwnerAccess()) return;
+            const props = getMyProperties();
+            const active = props.filter(p => p.status === 'active').length;
+            const totalViews = props.reduce((s, p) => s + (p.views || 0), 0);
+            const photos = props.reduce((s, p) => s + (p.images || []).length, 0);
+
+            document.getElementById('mainContent').innerHTML = `
+                <div class="page-hero">
+                    <div>
+                        <h1>My Properties</h1>
+                        <p>Manage your listings, upload photos, and track performance.</p>
+                    </div>
+                    <button class="btn btn-primary" onclick="openModal()">
+                        <i class="fas fa-plus"></i> Add Property
+                    </button>
+                </div>
+
+                <div class="stats-bar">
+                    <div class="stat-card">
+                        <div class="stat-card-icon"><i class="fas fa-building"></i></div>
+                        <div>
+                            <div class="stat-card-num">${props.length}</div>
+                            <div class="stat-card-label">Total Properties</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon"><i class="fas fa-circle-check"></i></div>
+                        <div>
+                            <div class="stat-card-num">${active}</div>
+                            <div class="stat-card-label">Active Listings</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon"><i class="fas fa-images"></i></div>
+                        <div>
+                            <div class="stat-card-num">${photos}</div>
+                            <div class="stat-card-label">Total Photos</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-card-icon"><i class="fas fa-eye"></i></div>
+                        <div>
+                            <div class="stat-card-num">${totalViews}</div>
+                            <div class="stat-card-label">Total Views</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="properties-section">
+                    ${props.length === 0 ? `
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="fas fa-building"></i></div>
+                            <h2>No properties yet</h2>
+                            <p>Start by adding your first property. Upload photos, set the price, and reach thousands of students.</p>
+                            <button class="btn btn-primary" onclick="openModal()"><i class="fas fa-plus"></i> Add Your First Property</button>
+                        </div>
+                    ` : `
+                        <div class="properties-grid">
+                            ${props.map(p => renderPropertyCard(p)).join('')}
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderPropertyCard(p) {
+            const cover = (p.images && p.images[0]) || null;
+            const photoCount = (p.images || []).length;
+            return `
+                <div class="property-card">
+                    <div class="property-image-wrap">
+                        <span class="property-status ${p.status === 'draft' ? 'draft' : ''}">${p.status || 'active'}</span>
+                        ${photoCount > 0 ? `<span class="property-photo-count"><i class="fas fa-camera"></i> ${photoCount}</span>` : ''}
+                        <div class="property-image">
+                            ${cover ? `<img src="${cover}" alt="${p.title}">` : '🏠'}
+                        </div>
+                    </div>
+                    <div class="property-info">
+                        <h3>${p.title}</h3>
+                        <div class="location"><i class="fas fa-location-dot" style="color:var(--primary);"></i> ${p.location}</div>
+                        <div class="price">OMR ${p.price}<span style="font-size:0.85rem;color:var(--gray-500);font-weight:500;">/month</span></div>
+                        <div class="property-actions">
+                            <button class="btn btn-outline btn-sm" onclick="viewGallery(${p.id})" title="View photos">
+                                <i class="fas fa-images"></i>
+                            </button>
+                            <button class="btn btn-outline btn-sm" onclick="editProperty(${p.id})">
+                                <i class="fas fa-pen"></i> Edit
+                            </button>
+                            <button class="btn btn-danger btn-sm" onclick="deleteProperty(${p.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function openModal(editId = null) {
+            uploadedImages = [];
+            document.getElementById('imagePreview').innerHTML = '';
+            document.getElementById('editId').value = '';
+            document.getElementById('pTitle').value = '';
+            document.getElementById('pPrice').value = '';
+            document.getElementById('pLocation').value = '';
+            document.getElementById('pDescription').value = '';
+            document.getElementById('pType').value = 'studio';
+
+            if (editId) {
+                const props = getMyProperties();
+                const p = props.find(x => x.id === editId);
+                if (p) {
+                    document.getElementById('modalTitle').textContent = 'Edit Property';
+                    document.getElementById('saveLabel').textContent = 'Save Changes';
+                    document.getElementById('editId').value = p.id;
+                    document.getElementById('pTitle').value = p.title;
+                    document.getElementById('pPrice').value = p.price;
+                    document.getElementById('pLocation').value = p.location;
+                    document.getElementById('pDescription').value = p.description || '';
+                    document.getElementById('pType').value = p.type || 'studio';
+                    uploadedImages = [...(p.images || [])];
+                    renderImagePreviews();
+                }
+            } else {
+                document.getElementById('modalTitle').textContent = 'Add New Property';
+                document.getElementById('saveLabel').textContent = 'Add Property';
+            }
+
+            document.getElementById('propertyModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('propertyModal').classList.remove('active');
+        }
+
+        function editProperty(id) { openModal(id); }
+
+        function handleFiles(files) {
+            Array.from(files).forEach(file => {
+                if (!file.type.startsWith('image/')) {
+                    showToast(`${file.name} is not an image`, 'error');
+                    return;
+                }
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast(`${file.name} is larger than 5MB`, 'error');
+                    return;
+                }
+                const reader = new FileReader();
+                reader.onload = e => {
+                    uploadedImages.push(e.target.result);
+                    renderImagePreviews();
+                };
+                reader.readAsDataURL(file);
+            });
+            document.getElementById('fileInput').value = '';
+        }
+
+        function renderImagePreviews() {
+            const grid = document.getElementById('imagePreview');
+            grid.innerHTML = uploadedImages.map((img, i) => `
+                <div class="image-preview ${i === 0 ? 'primary' : ''}">
+                    <img src="${img}" alt="Property">
+                    <button type="button" class="remove" onclick="removeImage(${i})" title="Remove">
+                        <i class="fas fa-xmark"></i>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function removeImage(i) {
+            uploadedImages.splice(i, 1);
+            renderImagePreviews();
+        }
+
+        // Drag and drop
+        const zone = document.getElementById('uploadZone');
+        ['dragenter', 'dragover'].forEach(ev => zone.addEventListener(ev, e => {
+            e.preventDefault();
+            zone.classList.add('dragging');
+        }));
+        ['dragleave', 'drop'].forEach(ev => zone.addEventListener(ev, e => {
+            e.preventDefault();
+            zone.classList.remove('dragging');
+        }));
+        zone.addEventListener('drop', e => handleFiles(e.dataTransfer.files));
+
+        async function savePropertyForm(e) {
+            e.preventDefault();
+            const editId = document.getElementById('editId').value;
+
+            const propertyData = {
+                title: document.getElementById('pTitle').value.trim(),
+                price: parseInt(document.getElementById('pPrice').value, 10),
+                location: document.getElementById('pLocation').value.trim(),
+                description: document.getElementById('pDescription').value.trim(),
+                type: document.getElementById('pType').value,
+                images: uploadedImages,
+                status: 'active'
+            };
+
+            try {
+                if (editId) {
+                    await NovaraAPI.updateProperty(editId, propertyData);
+                    showToast('Property updated successfully');
+                } else {
+                    await NovaraAPI.createProperty(propertyData);
+                    showToast('Property added — saved to database');
+                }
+                closeModal();
+                await renderPage();
+            } catch (err) {
+                showToast(err.message || 'Save failed', 'error');
+            }
+            return false;
+        }
+
+        async function deleteProperty(id) {
+            if (!confirm('Are you sure you want to delete this property? This cannot be undone.')) return;
+            try {
+                await NovaraAPI.deleteProperty(id);
+                showToast('Property deleted');
+                await renderPage();
+            } catch (err) {
+                showToast(err.message || 'Delete failed', 'error');
+            }
+        }
+
+        function viewGallery(id) {
+            const p = getMyProperties().find(x => x.id === id);
+            if (!p) return;
+            const imgs = p.images || [];
+            document.getElementById('galleryContent').innerHTML = imgs.length === 0 ? `
+                <div style="text-align:center;padding:3rem 1rem;color:var(--gray-500);">
+                    <i class="fas fa-image" style="font-size:3rem;margin-bottom:1rem;display:block;color:var(--primary);"></i>
+                    <p>No photos uploaded yet. Edit the property to add photos.</p>
+                </div>
+            ` : `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;">
+                    ${imgs.map(img => `<img src="${img}" style="width:100%;border-radius:12px;aspect-ratio:1;object-fit:cover;">`).join('')}
+                </div>
+            `;
+            document.getElementById('galleryModal').classList.add('active');
+        }
+
+        function closeGalleryModal() {
+            document.getElementById('galleryModal').classList.remove('active');
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type === 'error' ? 'error' : '');
+            t.innerHTML = `<i class="fas fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}"></i> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => {
+                t.style.animation = 'toastIn 0.3s reverse';
+                setTimeout(() => t.remove(), 300);
+            }, 2500);
+        }
+
+        function updateAuthButtons() {
+            const c = document.getElementById('authButtons');
+            if (currentUserData) {
+                c.innerHTML = `
+                    <a href="account.html" class="user-chip" title="My Account">
+                        <span class="avatar">${(currentUserData.name || 'U').charAt(0).toUpperCase()}</span>
+                        ${currentUserData.name}
+                    </a>
+                    <button class="btn btn-outline" onclick="logout()" title="Logout"><i class="fas fa-right-from-bracket"></i></button>
+                `;
+            } else {
+                c.innerHTML = `<a href="login.html" class="btn btn-primary">Login</a>`;
+            }
+        }
+
+        function logout() {
+            NovaraAPI.clearSession();
+            window.location.href = 'index.html';
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('darkModeBtn').innerHTML = isDark
+                ? '<i class="fas fa-sun"></i>'
+                : '<i class="fas fa-moon"></i>';
+        }
+
+        document.querySelectorAll('.modal').forEach(m => {
+            m.addEventListener('click', e => {
+                if (e.target === m) m.classList.remove('active');
+            });
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') document.querySelectorAll('.modal').forEach(m => m.classList.remove('active'));
+        });
+
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark');
+            document.getElementById('darkModeBtn').innerHTML = '<i class="fas fa-sun"></i>';
+        }
+
+        updateAuthButtons();
+        renderPage();
+    </script>
+</body>
+</html>

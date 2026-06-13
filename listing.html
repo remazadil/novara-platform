@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accommodation Listings - Novara</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #4F46E5;
+            --primary-dark: #4338CA;
+            --secondary: #10B981;
+            --dark: #1F2937;
+            --light: #F9FAFB;
+            --gray: #6B7280;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--light);
+            color: var(--dark);
+        }
+
+        body.dark {
+            background: #111827;
+            color: #F9FAFB;
+        }
+
+        body.dark .navbar {
+            background: #1E293B;
+        }
+
+        body.dark .property-card {
+            background: #1E293B;
+        }
+
+        body.dark .filter-sidebar {
+            background: #1E293B;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: white;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .dark-mode-toggle {
+            background: none;
+            border: none;
+            font-size: 1.3rem;
+            cursor: pointer;
+            color: var(--dark);
+        }
+
+        .btn {
+            padding: 0.5rem 1.25rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        /* Listings Layout */
+        .listings-container {
+            max-width: 1280px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            display: flex;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            width: 280px;
+            height: fit-content;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .filter-sidebar h3 {
+            margin-bottom: 1rem;
+        }
+
+        .filter-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .filter-group input, .filter-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .properties-grid {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .property-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            transition: transform 0.2s;
+        }
+
+        .property-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .property-image {
+            height: 180px;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .property-info {
+            padding: 1rem;
+        }
+
+        .property-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .property-price {
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1.3rem;
+            margin: 0.5rem 0;
+        }
+
+        .property-location {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .view-details-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 6px;
+            width: 100%;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        @media (max-width: 768px) {
+            .listings-container { flex-direction: column; }
+            .filter-sidebar { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">🏠 Novara</div>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="listings.html">Listings</a>
+                <a href="map-view.html">Map</a>
+                <a href="services.html">Services</a>
+                <a href="about.html">About</a>
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()">🌙 Dark Mode</button>
+                <a href="login.html" class="btn btn-outline">Login</a>
+                <a href="register.html" class="btn btn-primary">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="listings-container">
+        <aside class="filter-sidebar">
+            <h3>Quick Filters</h3>
+            <div class="filter-group">
+                <label>💰 Max Price (OMR)</label>
+                <input type="range" id="priceFilter" min="200" max="600" step="50" value="600">
+                <span id="priceValue">OMR 600</span>
+            </div>
+            <div class="filter-group">
+                <label>📍 Location</label>
+                <select id="locationFilter">
+                    <option value="all">All areas</option>
+                    <option value="SQU">Near SQU</option>
+                    <option value="MEC">Near MEC</option>
+                </select>
+            </div>
+        </aside>
+
+        <div class="properties-grid" id="propertiesGrid"></div>
+    </div>
+
+    <script>
+        const properties = [
+            { id: 1, name: "Modern Studio Near SQU", price: 350, location: "SQU", type: "studio", lat: 23.5889, lng: 58.1717, image: "🏠" },
+            { id: 2, name: "Student Apartment Near MEC", price: 300, location: "MEC", type: "apartment", lat: 23.6066, lng: 58.3054, image: "🏢" },
+            { id: 3, name: "Premium Student Studio", price: 420, location: "SQU", type: "studio", lat: 23.5905, lng: 58.1700, image: "✨" }
+        ];
+
+        function renderListings() {
+            const priceMax = parseInt(document.getElementById('priceFilter').value);
+            const location = document.getElementById('locationFilter').value;
+            document.getElementById('priceValue').innerText = `OMR ${priceMax}`;
+
+            const filtered = properties.filter(p => p.price <= priceMax && (location === 'all' || p.location === location));
+
+            const grid = document.getElementById('propertiesGrid');
+            grid.innerHTML = filtered.map(p => `
+                <div class="property-card">
+                    <div class="property-image">${p.image}</div>
+                    <div class="property-info">
+                        <div class="property-title">${p.name}</div>
+                        <div class="property-price">OMR ${p.price}/month</div>
+                        <div class="property-location"><i class="fas fa-map-marker-alt"></i> ${p.location}</div>
+                        <button class="view-details-btn" onclick="viewDetails(${p.id})">View Details →</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function viewDetails(id) {
+            window.location.href = `listing-details.html?id=${id}`;
+        }
+
+        document.getElementById('priceFilter').addEventListener('input', renderListings);
+        document.getElementById('locationFilter').addEventListener('change', renderListings);
+        renderListings();
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.body.classList.contains('dark'));
+        }
+        if (localStorage.getItem('darkMode') === 'true') document.body.classList.add('dark');
+    </script>
+</body>
+</html>

@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messages — Novara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #C9A961;
+            --primary-dark: #A8843A;
+            --primary-light: #E5C896;
+            --violet: #D4AF37;
+            --secondary: #10B981;
+            --danger: #EF4444;
+            --dark: #0F172A;
+            --dark-2: #1E293B;
+            --gray-700: #374151;
+            --gray-500: #6B7280;
+            --gray-100: #F5EFE0;
+            --light: #FBF8F0;
+            --white: #FFFFFF;
+            --gradient-primary: linear-gradient(135deg, #D4AF37 0%, #C9A961 50%, #A8843A 100%);
+            --gradient-soft: linear-gradient(135deg, #FBF8F0 0%, #F5E6D3 100%);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--light); color: var(--dark);
+            -webkit-font-smoothing: antialiased;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body.dark { background: var(--dark); color: var(--light); }
+        body.dark .navbar { background: rgba(15, 23, 42, 0.85); border-bottom-color: rgba(255,255,255,0.08); }
+        body.dark .nav-links a { color: #E2E8F0; }
+        body.dark .chat-sidebar,
+        body.dark .chat-main,
+        body.dark .modal-content { background: var(--dark-2); border-color: rgba(255,255,255,0.06); }
+        body.dark .chat-header,
+        body.dark .chat-input-area,
+        body.dark .empty-chat { background: var(--dark-2); border-color: rgba(255,255,255,0.06); }
+
+        ::selection { background: var(--primary); color: white; }
+
+        .navbar {
+            position: relative;
+            z-index: 100;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+            flex-shrink: 0;
+        }
+
+        .nav-container {
+            max-width: 1400px; margin: 0 auto;
+            padding: 1rem 1.5rem;
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem; font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text; background-clip: text; color: transparent;
+            text-decoration: none;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.1rem;
+            -webkit-text-fill-color: white;
+        }
+
+        .nav-links { display: flex; gap: 2.2rem; align-items: center; }
+        .nav-links a {
+            text-decoration: none; color: var(--gray-700);
+            font-weight: 500; font-size: 0.95rem;
+            transition: var(--transition); position: relative;
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a.active { color: var(--primary); }
+        .nav-links a.active::after {
+            content: ''; position: absolute; bottom: -6px; left: 0;
+            width: 100%; height: 2px;
+            background: var(--gradient-primary); border-radius: 2px;
+        }
+
+        .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+
+        .dark-mode-toggle {
+            background: transparent;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            width: 40px; height: 40px;
+            border-radius: 10px; font-size: 1.1rem;
+            cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        body.dark .dark-mode-toggle { border-color: rgba(255,255,255,0.1); color: var(--light); }
+
+        .btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px; border: none;
+            cursor: pointer; font-weight: 600;
+            font-size: 0.9rem; font-family: inherit;
+            transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+        .btn-primary {
+            background: var(--gradient-primary); color: white;
+            box-shadow: 0 8px 20px rgba(201, 169, 97, 0.3);
+        }
+        .btn-primary:hover { transform: translateY(-1px); }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid rgba(15, 23, 42, 0.12);
+            color: var(--dark);
+        }
+        body.dark .btn-outline { border-color: rgba(255,255,255,0.15); color: var(--light); }
+
+        .user-chip {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: var(--gradient-soft); color: var(--primary-dark);
+            padding: 0.4rem 0.85rem 0.4rem 0.4rem;
+            border-radius: 100px; font-weight: 600; font-size: 0.85rem;
+        }
+        body.dark .user-chip { background: rgba(201,169,97,0.18); }
+        a.user-chip { text-decoration: none; cursor: pointer; }
+        a.user-chip:hover { opacity: 0.88; }
+        .user-chip .avatar {
+            width: 26px; height: 26px; border-radius: 50%;
+            background: var(--gradient-primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; font-weight: 700;
+        }
+
+        /* Chat Layout */
+        .chat-wrap {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 360px 1fr;
+            max-width: 1400px;
+            width: 100%;
+            margin: 1rem auto;
+            padding: 0 1rem;
+            gap: 1rem;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        /* Sidebar */
+        .chat-sidebar {
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(15,23,42,0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-sidebar-header {
+            padding: 1.25rem;
+            border-bottom: 1px solid rgba(15,23,42,0.06);
+        }
+        body.dark .chat-sidebar-header { border-bottom-color: rgba(255,255,255,0.06); }
+
+        .sidebar-top {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 0.9rem;
+        }
+
+        .chat-sidebar-header h2 {
+            font-size: 1.25rem;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .new-chat-btn {
+            width: 36px; height: 36px;
+            background: var(--gradient-primary);
+            color: white;
+            border: none; border-radius: 10px;
+            cursor: pointer; font-size: 0.95rem;
+            transition: var(--transition);
+            box-shadow: 0 6px 16px rgba(201,169,97,0.35);
+        }
+        .new-chat-btn:hover { transform: rotate(90deg) scale(1.05); }
+
+        .chat-search-wrap { position: relative; }
+        .chat-search-wrap i {
+            position: absolute; left: 0.85rem; top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500); font-size: 0.85rem;
+        }
+        .chat-search {
+            width: 100%;
+            padding: 0.65rem 1rem 0.65rem 2.4rem;
+            background: var(--gray-100);
+            border: none; border-radius: 10px;
+            font-family: inherit; font-size: 0.88rem;
+            outline: none; transition: var(--transition);
+            color: var(--dark);
+        }
+        body.dark .chat-search { background: rgba(255,255,255,0.05); color: var(--light); }
+        .chat-search:focus { background: white; box-shadow: 0 0 0 2px var(--primary); }
+        body.dark .chat-search:focus { background: var(--dark); }
+
+        .conversations-list {
+            flex: 1; overflow-y: auto; padding: 0.5rem;
+        }
+        .conversations-list::-webkit-scrollbar { width: 4px; }
+        .conversations-list::-webkit-scrollbar-thumb { background: rgba(15,23,42,0.15); border-radius: 100px; }
+
+        .conv-item {
+            display: flex; align-items: center; gap: 0.75rem;
+            padding: 0.85rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 0.3rem;
+            position: relative;
+        }
+
+        .conv-item:hover { background: var(--gradient-soft); }
+        body.dark .conv-item:hover { background: rgba(201,169,97,0.1); }
+        .conv-item.active {
+            background: var(--gradient-soft);
+            box-shadow: inset 3px 0 0 var(--primary);
+        }
+        body.dark .conv-item.active { background: rgba(201,169,97,0.15); }
+
+        .conv-avatar {
+            width: 46px; height: 46px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem;
+            flex-shrink: 0;
+            position: relative;
+        }
+        .conv-avatar.role-admin { background: linear-gradient(135deg, #EF4444, #DC2626); }
+        .conv-avatar.role-owner { background: linear-gradient(135deg, #D4AF37, #A8843A); }
+        .conv-avatar.role-service { background: linear-gradient(135deg, #10B981, #059669); }
+        .conv-avatar.role-student { background: linear-gradient(135deg, #6366F1, #4F46E5); }
+
+        .conv-avatar::after {
+            content: '';
+            position: absolute;
+            bottom: 2px; right: 2px;
+            width: 10px; height: 10px;
+            background: var(--secondary);
+            border: 2px solid white;
+            border-radius: 50%;
+        }
+        body.dark .conv-avatar::after { border-color: var(--dark-2); }
+
+        .conv-info { flex: 1; min-width: 0; }
+        .conv-top {
+            display: flex; justify-content: space-between; align-items: center;
+            margin-bottom: 0.2rem;
+        }
+        .conv-name {
+            font-weight: 700; font-size: 0.92rem;
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            display: flex; align-items: center; gap: 0.35rem;
+        }
+        .role-tag {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 800;
+            padding: 1px 6px;
+            border-radius: 100px;
+        }
+        .role-tag.owner { background: rgba(201,169,97,0.18); color: var(--primary-dark); }
+        .role-tag.admin { background: rgba(239,68,68,0.12); color: var(--danger); }
+        .role-tag.student { background: rgba(99,102,241,0.12); color: #4F46E5; }
+        .role-tag.service { background: rgba(16,185,129,0.12); color: var(--secondary); }
+
+        .conv-time {
+            font-size: 0.72rem; color: var(--gray-500);
+            flex-shrink: 0; margin-left: 0.5rem;
+        }
+
+        .conv-preview {
+            display: flex; justify-content: space-between; align-items: center;
+        }
+
+        .conv-msg {
+            font-size: 0.82rem; color: var(--gray-500);
+            overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+            flex: 1;
+        }
+        .conv-unread {
+            background: var(--primary); color: white;
+            border-radius: 100px;
+            padding: 1px 8px;
+            font-size: 0.7rem; font-weight: 700;
+            min-width: 20px; text-align: center;
+            margin-left: 0.5rem;
+        }
+
+        /* Main Chat */
+        .chat-main {
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(15,23,42,0.05);
+            display: flex; flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem 1.5rem;
+            border-bottom: 1px solid rgba(15,23,42,0.06);
+            display: flex; align-items: center; gap: 0.85rem;
+            background: white;
+        }
+        body.dark .chat-header { border-bottom-color: rgba(255,255,255,0.06); }
+
+        .chat-header .conv-avatar { width: 44px; height: 44px; font-size: 0.95rem; }
+        .chat-header-info { flex: 1; }
+        .chat-header-name {
+            font-weight: 700; font-size: 1rem;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+        .chat-header-status {
+            font-size: 0.78rem; color: var(--secondary);
+            display: flex; align-items: center; gap: 0.3rem;
+        }
+        .chat-header-status::before {
+            content: '';
+            width: 6px; height: 6px;
+            background: var(--secondary);
+            border-radius: 50%;
+        }
+
+        .chat-header-actions { display: flex; gap: 0.4rem; }
+        .icon-btn {
+            width: 38px; height: 38px;
+            background: var(--gray-100);
+            border: none; border-radius: 10px;
+            cursor: pointer;
+            color: var(--gray-700);
+            font-size: 0.92rem;
+            transition: var(--transition);
+        }
+        body.dark .icon-btn { background: rgba(255,255,255,0.05); color: var(--light); }
+        .icon-btn:hover { background: var(--gradient-primary); color: white; }
+        .icon-btn.danger:hover { background: var(--danger); }
+
+        /* Property pill */
+        .property-pill {
+            margin: 1rem 1.5rem 0;
+            padding: 0.65rem 1rem;
+            background: var(--gradient-soft);
+            border: 1px solid rgba(201,169,97,0.25);
+            border-radius: var(--radius-md);
+            font-size: 0.85rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+        body.dark .property-pill { background: rgba(201,169,97,0.1); }
+        .property-pill i { color: var(--primary); }
+        .property-pill a { color: var(--primary-dark); text-decoration: none; font-weight: 600; }
+
+        /* Messages */
+        .chat-messages {
+            flex: 1; overflow-y: auto;
+            padding: 1.5rem;
+            background: var(--light);
+            display: flex; flex-direction: column;
+            gap: 0.75rem;
+        }
+        body.dark .chat-messages { background: var(--dark); }
+        .chat-messages::-webkit-scrollbar { width: 6px; }
+        .chat-messages::-webkit-scrollbar-thumb { background: rgba(15,23,42,0.15); border-radius: 100px; }
+
+        .msg-date {
+            text-align: center; font-size: 0.78rem;
+            color: var(--gray-500); margin: 0.5rem 0;
+            font-weight: 600;
+        }
+
+        .msg-bubble {
+            max-width: 70%;
+            padding: 0.65rem 1rem;
+            border-radius: 18px;
+            font-size: 0.92rem; line-height: 1.5;
+            word-wrap: break-word;
+            animation: msgIn 0.3s ease;
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-bubble.sent {
+            align-self: flex-end;
+            background: var(--gradient-primary); color: white;
+            border-bottom-right-radius: 6px;
+            box-shadow: 0 4px 14px rgba(201,169,97,0.3);
+        }
+        .msg-bubble.received {
+            align-self: flex-start;
+            background: white; color: var(--dark);
+            border-bottom-left-radius: 6px;
+            box-shadow: var(--shadow-md);
+        }
+        body.dark .msg-bubble.received { background: var(--dark-2); color: var(--light); }
+
+        .msg-time {
+            font-size: 0.7rem; opacity: 0.7;
+            margin-top: 0.25rem; display: block;
+        }
+
+        .msg-image {
+            max-width: 240px;
+            max-height: 200px;
+            border-radius: 12px;
+            display: block;
+            margin-bottom: 0.35rem;
+            cursor: pointer;
+            object-fit: cover;
+        }
+        .msg-file {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            color: inherit;
+            text-decoration: none;
+            font-size: 0.85rem;
+            margin-bottom: 0.35rem;
+        }
+        .msg-bubble.received .msg-file {
+            background: var(--gray-100);
+            color: var(--dark);
+        }
+        .attach-preview {
+            display: none;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.65rem 1rem;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-soft);
+            border-radius: 12px;
+            border: 1px dashed rgba(201, 169, 97, 0.4);
+        }
+        .attach-preview.active { display: flex; }
+        .attach-preview img {
+            width: 52px; height: 52px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+        .attach-preview-info { flex: 1; font-size: 0.85rem; min-width: 0; }
+        .attach-preview-name {
+            font-weight: 600;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .attach-preview-remove {
+            background: none; border: none;
+            color: var(--danger); cursor: pointer;
+            font-size: 1.1rem; padding: 0.25rem;
+        }
+
+        /* Input */
+        .chat-input-area {
+            padding: 1rem 1.5rem;
+            border-top: 1px solid rgba(15,23,42,0.06);
+            background: white;
+        }
+        body.dark .chat-input-area { border-top-color: rgba(255,255,255,0.06); }
+
+        .msg-input-wrap {
+            display: flex; align-items: center; gap: 0.5rem;
+            background: var(--gray-100);
+            border-radius: 100px;
+            padding: 0.3rem;
+            transition: var(--transition);
+        }
+        body.dark .msg-input-wrap { background: rgba(255,255,255,0.05); }
+        .msg-input-wrap:focus-within {
+            background: white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        body.dark .msg-input-wrap:focus-within { background: var(--dark); }
+
+        .msg-input {
+            flex: 1; border: none; background: transparent;
+            padding: 0.65rem 1rem;
+            font-family: inherit; font-size: 0.95rem;
+            outline: none; color: var(--dark);
+        }
+        body.dark .msg-input { color: var(--light); }
+
+        .send-btn {
+            width: 42px; height: 42px;
+            background: var(--gradient-primary); color: white;
+            border: none; border-radius: 50%;
+            cursor: pointer; font-size: 1rem;
+            transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        .send-btn:hover { transform: scale(1.08); }
+        .send-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+        /* Empty state */
+        .empty-chat {
+            flex: 1; display: flex;
+            align-items: center; justify-content: center;
+            flex-direction: column; text-align: center;
+            padding: 2rem;
+            background: white;
+            border-radius: var(--radius-lg);
+            border: 1px solid rgba(15,23,42,0.05);
+        }
+        .empty-chat-icon {
+            width: 100px; height: 100px;
+            background: var(--gradient-soft); color: var(--primary-dark);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 1.25rem;
+        }
+        body.dark .empty-chat-icon { background: rgba(201,169,97,0.15); }
+        .empty-chat h3 { font-size: 1.4rem; margin-bottom: 0.5rem; }
+        .empty-chat p { color: var(--gray-500); max-width: 320px; }
+
+        .access-denied {
+            max-width: 500px;
+            margin: 5rem auto;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(15,23,42,0.65);
+            backdrop-filter: blur(8px);
+            z-index: 9000;
+            align-items: center; justify-content: center;
+            padding: 1.5rem;
+        }
+        .modal-overlay.active { display: flex; }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 480px;
+            max-height: 80vh;
+            overflow: hidden;
+            display: flex; flex-direction: column;
+            animation: modalIn 0.35s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.96); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid rgba(15,23,42,0.06);
+            display: flex; justify-content: space-between; align-items: center;
+        }
+        body.dark .modal-header { border-bottom-color: rgba(255,255,255,0.06); }
+        .modal-header h3 {
+            font-size: 1.15rem; font-weight: 800;
+            letter-spacing: -0.01em;
+        }
+        .modal-close {
+            width: 32px; height: 32px;
+            background: var(--gray-100); border: none; border-radius: 50%;
+            cursor: pointer; transition: var(--transition);
+            color: var(--dark); font-size: 0.95rem;
+        }
+        body.dark .modal-close { background: rgba(255,255,255,0.06); color: var(--light); }
+        .modal-close:hover { background: var(--danger); color: white; transform: rotate(90deg); }
+
+        .modal-body {
+            padding: 1rem;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .user-list-item {
+            display: flex; align-items: center; gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            transition: var(--transition);
+            margin-bottom: 0.3rem;
+            border: 1.5px solid transparent;
+        }
+        .user-list-item:hover {
+            background: var(--gradient-soft);
+            border-color: rgba(201,169,97,0.25);
+        }
+        body.dark .user-list-item:hover { background: rgba(201,169,97,0.1); }
+
+        .user-list-item .name { font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; gap: 0.4rem; }
+        .user-list-item .email { font-size: 0.78rem; color: var(--gray-500); }
+
+        .user-modal-search {
+            padding: 0 1rem 0.85rem;
+            position: sticky; top: 0;
+            background: white; z-index: 1;
+            border-bottom: 1px solid rgba(15,23,42,0.06);
+            padding-top: 0;
+        }
+        body.dark .user-modal-search { background: var(--dark-2); border-bottom-color: rgba(255,255,255,0.06); }
+
+        .empty-list {
+            text-align: center; padding: 2rem 1rem;
+            color: var(--gray-500); font-size: 0.9rem;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--dark); color: white;
+            padding: 1rem 1.5rem; border-radius: var(--radius-md);
+            z-index: 9999; box-shadow: var(--shadow-lg);
+            display: flex; align-items: center; gap: 0.75rem;
+            font-weight: 500;
+            animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid var(--secondary);
+        }
+        @keyframes toastIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .chat-wrap { grid-template-columns: 1fr; padding: 0; margin: 0; gap: 0; border-radius: 0; }
+            .chat-wrap.show-chat .chat-sidebar { display: none; }
+            .chat-wrap:not(.show-chat) .chat-main { display: none; }
+            .chat-sidebar, .chat-main { border-radius: 0; }
+            .back-mobile { display: inline-flex !important; }
+        }
+        .back-mobile { display: none; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon"><i class="fas fa-home"></i></span>
+                Novara
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="listings.html">Explore</a>
+                <a href="messages.html" class="active"><i class="fas fa-message"></i> Messages</a>
+                <a href="favourites.html"><i class="fas fa-heart"></i> Favourites</a>
+            </div>
+            <div class="nav-actions">
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()" id="darkModeBtn"><i class="fas fa-moon"></i></button>
+                <div id="authButtons" style="display:flex;gap:0.5rem;align-items:center;"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div id="appContent" style="flex:1;display:flex;flex-direction:column;overflow:hidden;"></div>
+
+    <!-- New Chat Modal -->
+    <div class="modal-overlay" id="newChatModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fas fa-pen-to-square" style="color:var(--primary);"></i> Start New Conversation</h3>
+                <button class="modal-close" onclick="closeNewChat()"><i class="fas fa-xmark"></i></button>
+            </div>
+            <div class="user-modal-search">
+                <div class="chat-search-wrap" style="margin-top:0.5rem;">
+                    <i class="fas fa-search"></i>
+                    <input type="text" class="chat-search" id="userSearch" placeholder="Search by name or email..." oninput="renderUserList()">
+                </div>
+                <div style="display:flex;gap:0.4rem;margin-top:0.75rem;flex-wrap:wrap;" id="roleFilters"></div>
+            </div>
+            <div class="modal-body">
+                <div id="userList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentUser = localStorage.getItem('currentUser');
+        let currentUserData = currentUser ? JSON.parse(currentUser) : null;
+        let activeChatId = null;
+        let activeFilter = 'all';
+        let pendingAttachment = null;
+        const MAX_ATTACH_BYTES = 10 * 1024 * 1024; // 10MB — zip/rar مدعوم (حسب مساحة المتصفح)
+
+        const ARCHIVE_EXT = ['.zip', '.rar', '.7z', '.tar', '.gz', '.tar.gz'];
+
+        const ROLE_LABELS = {
+            student: 'Student', owner: 'Owner', landlord: 'Owner',
+            service: 'Service', admin: 'Admin', support: 'Support'
+        };
+
+        const ROLE_AVAILABLE_TO_CHAT = {
+            student: ['owner', 'landlord', 'admin', 'service'],
+            owner: ['student', 'admin', 'service', 'owner'],
+            landlord: ['student', 'admin', 'service'],
+            service: ['student', 'owner', 'admin'],
+            admin: ['student', 'owner', 'landlord', 'service', 'admin']
+        };
+
+        function ensureDemoUsers() {
+            let users = JSON.parse(localStorage.getItem('novara_users') || '[]');
+            const demo = [
+                { id: 1, name: 'Student User', email: 'student@novara.com', password: 'student123', role: 'student' },
+                { id: 2, name: 'Property Owner', email: 'owner@novara.com', password: 'owner123', role: 'owner' },
+                { id: 3, name: 'Service Owner', email: 'service@novara.com', password: 'service123', role: 'service' },
+                { id: 4, name: 'Admin User', email: 'admin@novara.com', password: 'admin123', role: 'admin' },
+                { id: 5, name: 'Ahmed Al-Balushi', email: 'ahmed@novara.com', password: 'demo123', role: 'owner' },
+                { id: 6, name: 'Sara Mohammed', email: 'sara@novara.com', password: 'demo123', role: 'student' },
+                { id: 7, name: 'Cleaning Service', email: 'cleaning@novara.com', password: 'demo123', role: 'service' }
+            ];
+            demo.forEach(d => { if (!users.some(u => u.email === d.email)) users.push(d); });
+            localStorage.setItem('novara_users', JSON.stringify(users));
+        }
+
+        function getAllUsers() {
+            return JSON.parse(localStorage.getItem('novara_users') || '[]');
+        }
+
+        function getConversations() {
+            return JSON.parse(localStorage.getItem('novara_conversations') || '{}');
+        }
+
+        function saveConversations(c) {
+            try {
+                localStorage.setItem('novara_conversations', JSON.stringify(c));
+            } catch {
+                showToast('الملف كبير جداً لتخزين المحادثة — جرب ملف أصغر (أقل من 5MB)', 'error');
+                throw new Error('Storage full');
+            }
+        }
+
+        function getAttachmentKind(file) {
+            const name = (file.name || '').toLowerCase();
+            if (file.type.startsWith('image/')) return 'image';
+            if (ARCHIVE_EXT.some((ext) => name.endsWith(ext))) return 'archive';
+            return 'file';
+        }
+
+        function attachmentIcon(type) {
+            if (type === 'image') return 'fa-image';
+            if (type === 'archive') return 'fa-file-zipper';
+            return 'fa-file';
+        }
+
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        function getMyConversations() {
+            const all = getConversations();
+            if (!currentUserData) return [];
+            const me = currentUserData.email.toLowerCase();
+            return Object.values(all).filter(c =>
+                c.participants.map(p => p.toLowerCase()).includes(me)
+            );
+        }
+
+        function getOtherParticipant(conv) {
+            if (!currentUserData) return null;
+            const me = currentUserData.email.toLowerCase();
+            const otherEmail = conv.participants.find(p => p.toLowerCase() !== me);
+            return otherEmail ? (conv.participantsInfo[otherEmail] || { email: otherEmail, name: otherEmail.split('@')[0], role: 'user' }) : null;
+        }
+
+        function findOrCreateConversation(otherEmail, propertyMeta = null) {
+            const all = getConversations();
+            const me = currentUserData.email.toLowerCase();
+            const other = otherEmail.toLowerCase();
+
+            // Check for existing 1-on-1 conversation
+            const existing = Object.values(all).find(c => {
+                const parts = c.participants.map(p => p.toLowerCase());
+                return parts.length === 2 && parts.includes(me) && parts.includes(other);
+            });
+            if (existing) {
+                // Update property meta if given and not set
+                if (propertyMeta && !existing.propertyId) {
+                    existing.propertyId = propertyMeta.id;
+                    existing.propertyName = propertyMeta.name;
+                    saveConversations(all);
+                }
+                return existing.id;
+            }
+
+            // Find user info
+            const users = getAllUsers();
+            const otherUser = users.find(u => u.email.toLowerCase() === other) || {
+                email: otherEmail, name: otherEmail.split('@')[0], role: 'user'
+            };
+
+            const id = 'conv_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+            const conv = {
+                id,
+                participants: [currentUserData.email, otherUser.email],
+                participantsInfo: {
+                    [currentUserData.email]: {
+                        email: currentUserData.email,
+                        name: currentUserData.name,
+                        role: currentUserData.role
+                    },
+                    [otherUser.email]: {
+                        email: otherUser.email,
+                        name: otherUser.name,
+                        role: otherUser.role
+                    }
+                },
+                propertyId: propertyMeta?.id || null,
+                propertyName: propertyMeta?.name || null,
+                messages: [],
+                createdAt: Date.now()
+            };
+            all[id] = conv;
+            saveConversations(all);
+            return id;
+        }
+
+        function sendMessage(convId, text, attachment = null) {
+            const all = getConversations();
+            const conv = all[convId];
+            if (!conv) return;
+            const msg = {
+                id: Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                from: currentUserData.email,
+                text: text || '',
+                time: Date.now(),
+                read: false
+            };
+            if (attachment) msg.attachment = attachment;
+            conv.messages.push(msg);
+            saveConversations(all);
+        }
+
+        function messagePreviewText(m) {
+            if (!m) return '';
+            if (m.attachment) {
+                const icons = { image: '📷', archive: '📦', file: '📎' };
+                const label = m.attachment.type === 'image'
+                    ? '📷 Photo'
+                    : `${icons[m.attachment.type] || '📎'} ${m.attachment.name}`;
+                return m.text ? `${label} — ${m.text}` : label;
+            }
+            return m.text || '';
+        }
+
+        function renderMessageContent(m) {
+            let html = '';
+            if (m.attachment) {
+                if (m.attachment.type === 'image') {
+                    html += `<a href="${m.attachment.data}" target="_blank" rel="noopener"><img src="${m.attachment.data}" class="msg-image" alt=""></a>`;
+                } else {
+                    const icon = attachmentIcon(m.attachment.type);
+                    const sizeLabel = m.attachment.size ? ` · ${formatFileSize(m.attachment.size)}` : '';
+                    html += `<a href="${m.attachment.data}" download="${escapeHtml(m.attachment.name)}" class="msg-file">
+                        <i class="fas ${icon}"></i>
+                        <span>${escapeHtml(m.attachment.name)}${sizeLabel}</span>
+                        <i class="fas fa-download" style="opacity:0.7;font-size:0.8rem;"></i>
+                    </a>`;
+                    if (m.attachment.type === 'archive') {
+                        html += `<div style="font-size:0.75rem;opacity:0.75;margin-top:0.2rem;">ملف مضغوط — حمّله وفك الضغط عندك</div>`;
+                    }
+                }
+            }
+            if (m.text) html += escapeHtml(m.text);
+            return html || '<em style="opacity:0.7;">Attachment</em>';
+        }
+
+        function triggerAttach() {
+            document.getElementById('attachInput')?.click();
+        }
+
+        function clearPendingAttachment() {
+            pendingAttachment = null;
+            const box = document.getElementById('attachPreview');
+            if (box) {
+                box.classList.remove('active');
+                box.innerHTML = '';
+            }
+            const input = document.getElementById('attachInput');
+            if (input) input.value = '';
+        }
+
+        function handleFilePick(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            if (file.size > MAX_ATTACH_BYTES) {
+                showToast('الملف أكبر من 10MB — جرب ضغطه أو قسّمه', 'error');
+                e.target.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                const kind = getAttachmentKind(file);
+                pendingAttachment = {
+                    type: kind,
+                    name: file.name,
+                    mime: file.type || 'application/octet-stream',
+                    size: file.size,
+                    data: reader.result
+                };
+                renderAttachPreview();
+            };
+            reader.onerror = () => showToast('تعذر قراءة الملف', 'error');
+            reader.readAsDataURL(file);
+        }
+
+        function renderAttachPreview() {
+            const box = document.getElementById('attachPreview');
+            if (!box || !pendingAttachment) return;
+            box.classList.add('active');
+            const thumb = pendingAttachment.type === 'image'
+                ? `<img src="${pendingAttachment.data}" alt="">`
+                : `<div style="width:52px;height:52px;background:white;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:var(--primary);"><i class="fas ${attachmentIcon(pendingAttachment.type)}"></i></div>`;
+            const typeLabel = pendingAttachment.type === 'archive' ? 'ملف مضغوط (ZIP/RAR)' : 'ملف مرفق';
+            box.innerHTML = `
+                ${thumb}
+                <div class="attach-preview-info">
+                    <div class="attach-preview-name">${escapeHtml(pendingAttachment.name)}</div>
+                    <div style="color:var(--gray-500);font-size:0.78rem;">${typeLabel} · ${formatFileSize(pendingAttachment.size)}</div>
+                </div>
+                <button type="button" class="attach-preview-remove" onclick="clearPendingAttachment()" title="Remove"><i class="fas fa-xmark"></i></button>
+            `;
+        }
+
+        function markAsRead(convId) {
+            const all = getConversations();
+            const conv = all[convId];
+            if (!conv) return;
+            let changed = false;
+            conv.messages.forEach(m => {
+                if (m.from !== currentUserData.email && !m.read) {
+                    m.read = true;
+                    changed = true;
+                }
+            });
+            if (changed) saveConversations(all);
+        }
+
+        function countUnread(conv) {
+            return conv.messages.filter(m => m.from !== currentUserData.email && !m.read).length;
+        }
+
+        function ensureAccess() {
+            if (!currentUserData) {
+                document.getElementById('appContent').innerHTML = `
+                    <div class="access-denied">
+                        <div style="width:80px;height:80px;background:var(--gradient-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--primary-dark);margin:0 auto 1rem;"><i class="fas fa-lock"></i></div>
+                        <h2 style="margin-bottom:0.5rem;">Login Required</h2>
+                        <p style="color:var(--gray-500);margin-bottom:1.5rem;">Sign in to send and receive messages.</p>
+                        <a href="login.html" class="btn btn-primary"><i class="fas fa-right-to-bracket"></i> Login</a>
+                    </div>`;
+                return false;
+            }
+            return true;
+        }
+
+        function renderApp() {
+            if (!ensureAccess()) return;
+            ensureDemoUsers();
+
+            const params = new URLSearchParams(window.location.search);
+            const startEmail = params.get('with');
+            const propertyId = params.get('propertyId');
+            const propertyName = params.get('property');
+
+            if (startEmail) {
+                const convId = findOrCreateConversation(startEmail, propertyId ? { id: propertyId, name: propertyName } : null);
+                activeChatId = convId;
+                // Clean URL
+                history.replaceState({}, '', 'messages.html');
+            }
+
+            document.getElementById('appContent').innerHTML = `
+                <div class="chat-wrap" id="chatWrap">
+                    <aside class="chat-sidebar">
+                        <div class="chat-sidebar-header">
+                            <div class="sidebar-top">
+                                <h2><i class="fas fa-comments" style="color:var(--primary);"></i> Inbox</h2>
+                                <button class="new-chat-btn" onclick="openNewChat()" title="Start new conversation">
+                                    <i class="fas fa-pen"></i>
+                                </button>
+                            </div>
+                            <div class="chat-search-wrap">
+                                <i class="fas fa-search"></i>
+                                <input type="text" class="chat-search" id="convSearch" placeholder="Search conversations..." oninput="renderConversations()">
+                            </div>
+                        </div>
+                        <div class="conversations-list" id="convList"></div>
+                    </aside>
+                    <main class="chat-main" id="chatMain"></main>
+                </div>
+            `;
+
+            renderConversations();
+            if (activeChatId) openChat(activeChatId);
+            else renderEmptyChat();
+        }
+
+        function renderConversations() {
+            const filterEl = document.getElementById('convSearch');
+            const filter = filterEl ? filterEl.value.toLowerCase() : '';
+            const my = getMyConversations()
+                .filter(c => {
+                    if (!filter) return true;
+                    const other = getOtherParticipant(c);
+                    return other && (
+                        other.name.toLowerCase().includes(filter) ||
+                        other.email.toLowerCase().includes(filter)
+                    );
+                })
+                .sort((a, b) => {
+                    const la = a.messages.length ? a.messages[a.messages.length-1].time : a.createdAt;
+                    const lb = b.messages.length ? b.messages[b.messages.length-1].time : b.createdAt;
+                    return lb - la;
+                });
+
+            const list = document.getElementById('convList');
+            if (!list) return;
+
+            if (my.length === 0) {
+                list.innerHTML = `<div style="text-align:center;padding:3rem 1rem;color:var(--gray-500);">
+                    <div style="width:64px;height:64px;background:var(--gradient-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.5rem;color:var(--primary);margin:0 auto 1rem;"><i class="fas fa-message"></i></div>
+                    <p style="font-weight:600;margin-bottom:0.5rem;">No conversations yet</p>
+                    <p style="font-size:0.82rem;margin-bottom:1rem;">Start chatting with owners, students, or admins.</p>
+                    <button class="btn btn-primary" onclick="openNewChat()" style="font-size:0.85rem;">
+                        <i class="fas fa-plus"></i> New Conversation
+                    </button>
+                </div>`;
+                return;
+            }
+
+            list.innerHTML = my.map(c => {
+                const other = getOtherParticipant(c) || { name: 'Unknown', role: 'user' };
+                const last = c.messages[c.messages.length - 1];
+                const lastText = last
+                    ? (last.from === currentUserData.email ? 'You: ' : '') + messagePreviewText(last)
+                    : 'No messages yet';
+                const time = last ? timeAgo(last.time) : timeAgo(c.createdAt);
+                const unread = countUnread(c);
+                const role = other.role || 'user';
+                return `
+                    <div class="conv-item ${c.id === activeChatId ? 'active' : ''}" onclick="openChat('${c.id}')">
+                        <div class="conv-avatar role-${role}">${(other.name || 'U').charAt(0).toUpperCase()}</div>
+                        <div class="conv-info">
+                            <div class="conv-top">
+                                <div class="conv-name">
+                                    ${other.name}
+                                    <span class="role-tag ${role}">${ROLE_LABELS[role] || role}</span>
+                                </div>
+                                <div class="conv-time">${time}</div>
+                            </div>
+                            <div class="conv-preview">
+                                <div class="conv-msg">${escapeHtml(lastText)}</div>
+                                ${unread > 0 ? `<span class="conv-unread">${unread}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function timeAgo(ts) {
+            const diff = Date.now() - ts;
+            const mins = Math.floor(diff / 60000);
+            if (mins < 1) return 'now';
+            if (mins < 60) return mins + 'm';
+            const hrs = Math.floor(mins / 60);
+            if (hrs < 24) return hrs + 'h';
+            const days = Math.floor(hrs / 24);
+            if (days < 7) return days + 'd';
+            return new Date(ts).toLocaleDateString();
+        }
+
+        function openChat(convId) {
+            activeChatId = convId;
+            clearPendingAttachment();
+            markAsRead(convId);
+            const all = getConversations();
+            const conv = all[convId];
+            if (!conv) return renderEmptyChat();
+            const other = getOtherParticipant(conv) || { name: 'Unknown', role: 'user', email: '' };
+
+            document.getElementById('chatWrap').classList.add('show-chat');
+            const role = other.role || 'user';
+            document.getElementById('chatMain').innerHTML = `
+                <div class="chat-header">
+                    <button class="icon-btn back-mobile" onclick="backToList()"><i class="fas fa-arrow-left"></i></button>
+                    <div class="conv-avatar role-${role}">${(other.name || 'U').charAt(0).toUpperCase()}</div>
+                    <div class="chat-header-info">
+                        <div class="chat-header-name">
+                            ${other.name}
+                            <span class="role-tag ${role}">${ROLE_LABELS[role] || role}</span>
+                        </div>
+                        <div class="chat-header-status">Online · ${other.email}</div>
+                    </div>
+                    <div class="chat-header-actions">
+                        <button class="icon-btn" title="Info" onclick="showConvInfo()"><i class="fas fa-circle-info"></i></button>
+                        <button class="icon-btn danger" title="Delete conversation" onclick="deleteConversation('${conv.id}')"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+                ${conv.propertyName ? `
+                    <div class="property-pill">
+                        <i class="fas fa-building"></i>
+                        About: <a href="listing-details.html?id=${conv.propertyId}">${conv.propertyName}</a>
+                    </div>
+                ` : ''}
+                <div class="chat-messages" id="msgArea"></div>
+                <div class="chat-input-area">
+                    <div class="attach-preview" id="attachPreview"></div>
+                    <input type="file" id="attachInput" accept="image/*,.pdf,.doc,.docx,.txt,.zip,.rar,.7z,.tar,.gz,application/zip,application/x-rar-compressed,application/x-7z-compressed" hidden onchange="handleFilePick(event)">
+                    <form onsubmit="return handleSend(event)" class="msg-input-wrap">
+                        <button type="button" class="icon-btn" title="Attach photo or file" onclick="triggerAttach()"><i class="fas fa-paperclip"></i></button>
+                        <input type="text" class="msg-input" id="msgInput" placeholder="رسالة أو مرفق (صورة، ZIP، RAR…)" autocomplete="off">
+                        <button type="submit" class="send-btn"><i class="fas fa-paper-plane"></i></button>
+                    </form>
+                </div>
+            `;
+            renderMessages();
+            setTimeout(() => document.getElementById('msgInput')?.focus(), 100);
+            renderConversations();
+        }
+
+        function showConvInfo() {
+            const all = getConversations();
+            const conv = all[activeChatId];
+            if (!conv) return;
+            const other = getOtherParticipant(conv);
+            alert(`${other.name}\n${other.email}\nRole: ${ROLE_LABELS[other.role] || other.role}\n\nStarted: ${new Date(conv.createdAt).toLocaleString()}\nMessages: ${conv.messages.length}`);
+        }
+
+        function deleteConversation(id) {
+            if (!confirm('Delete this conversation for everyone? This cannot be undone.')) return;
+            const all = getConversations();
+            delete all[id];
+            saveConversations(all);
+            activeChatId = null;
+            renderEmptyChat();
+            renderConversations();
+            showToast('Conversation deleted');
+        }
+
+        function backToList() {
+            document.getElementById('chatWrap').classList.remove('show-chat');
+            activeChatId = null;
+            renderEmptyChat();
+            renderConversations();
+        }
+
+        function renderMessages() {
+            const all = getConversations();
+            const conv = all[activeChatId];
+            if (!conv) return;
+            const area = document.getElementById('msgArea');
+            if (!area) return;
+
+            if (conv.messages.length === 0) {
+                const other = getOtherParticipant(conv);
+                area.innerHTML = `
+                    <div style="margin:auto;text-align:center;color:var(--gray-500);">
+                        <div style="width:80px;height:80px;background:var(--gradient-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--primary-dark);margin:0 auto 1rem;"><i class="fas fa-comment"></i></div>
+                        <p style="font-weight:600;margin-bottom:0.3rem;">Start the conversation</p>
+                        <p style="font-size:0.85rem;">Say hi to ${other?.name || 'them'}!</p>
+                    </div>`;
+                return;
+            }
+
+            let lastDate = '';
+            area.innerHTML = conv.messages.map(m => {
+                const d = new Date(m.time).toLocaleDateString(undefined, { weekday: 'long', month: 'short', day: 'numeric' });
+                const showDate = d !== lastDate;
+                lastDate = d;
+                const time = new Date(m.time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+                const isMine = m.from === currentUserData.email;
+                return (showDate ? `<div class="msg-date">${d}</div>` : '') + `
+                    <div class="msg-bubble ${isMine ? 'sent' : 'received'}">
+                        ${renderMessageContent(m)}
+                        <span class="msg-time">${time}${isMine && m.read ? ' · Read' : ''}</span>
+                    </div>
+                `;
+            }).join('');
+            area.scrollTop = area.scrollHeight;
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+        }
+
+        function handleSend(e) {
+            e.preventDefault();
+            const input = document.getElementById('msgInput');
+            const text = input.value.trim();
+            if ((!text && !pendingAttachment) || !activeChatId) return false;
+            const hadAttach = !!pendingAttachment;
+            try {
+                sendMessage(activeChatId, text, pendingAttachment);
+            } catch {
+                return false;
+            }
+            input.value = '';
+            clearPendingAttachment();
+            renderMessages();
+            renderConversations();
+            showToast(hadAttach ? 'تم إرسال المرفق' : 'Message sent');
+            return false;
+        }
+
+        function renderEmptyChat() {
+            document.getElementById('chatMain').innerHTML = `
+                <div class="empty-chat">
+                    <div class="empty-chat-icon"><i class="fas fa-comments"></i></div>
+                    <h3>Your Messages</h3>
+                    <p>Pick a conversation from the left, or start a new one with an owner, student, or admin.</p>
+                    <button class="btn btn-primary" onclick="openNewChat()" style="margin-top:1.5rem;">
+                        <i class="fas fa-plus"></i> New Conversation
+                    </button>
+                </div>
+            `;
+        }
+
+        // New chat modal
+        function openNewChat() {
+            document.getElementById('newChatModal').classList.add('active');
+            activeFilter = 'all';
+            document.getElementById('userSearch').value = '';
+            buildRoleFilters();
+            renderUserList();
+            setTimeout(() => document.getElementById('userSearch').focus(), 100);
+        }
+
+        function closeNewChat() {
+            document.getElementById('newChatModal').classList.remove('active');
+        }
+
+        function buildRoleFilters() {
+            const myRole = currentUserData.role;
+            const allowed = ROLE_AVAILABLE_TO_CHAT[myRole] || ['admin'];
+            const unique = [...new Set(allowed.map(r => r === 'landlord' ? 'owner' : r))];
+            const filters = [{ key: 'all', label: 'All' }, ...unique.map(r => ({ key: r, label: ROLE_LABELS[r] || r }))];
+
+            document.getElementById('roleFilters').innerHTML = filters.map(f => `
+                <button type="button"
+                    onclick="setRoleFilter('${f.key}')"
+                    style="padding:0.35rem 0.85rem;border-radius:100px;border:1.5px solid ${activeFilter === f.key ? 'var(--primary)' : 'rgba(15,23,42,0.1)'};background:${activeFilter === f.key ? 'var(--gradient-primary)' : 'transparent'};color:${activeFilter === f.key ? 'white' : 'inherit'};font-family:inherit;font-weight:600;font-size:0.78rem;cursor:pointer;transition:var(--transition);">
+                    ${f.label}
+                </button>
+            `).join('');
+        }
+
+        function setRoleFilter(role) {
+            activeFilter = role;
+            buildRoleFilters();
+            renderUserList();
+        }
+
+        function renderUserList() {
+            const search = (document.getElementById('userSearch')?.value || '').toLowerCase();
+            const myRole = currentUserData.role;
+            const allowedRoles = ROLE_AVAILABLE_TO_CHAT[myRole] || [];
+
+            let users = getAllUsers().filter(u => u.email !== currentUserData.email);
+            users = users.filter(u => allowedRoles.includes(u.role) || allowedRoles.includes(u.role === 'landlord' ? 'owner' : u.role));
+            if (activeFilter !== 'all') {
+                users = users.filter(u => u.role === activeFilter || (activeFilter === 'owner' && u.role === 'landlord'));
+            }
+            if (search) {
+                users = users.filter(u =>
+                    u.name.toLowerCase().includes(search) ||
+                    u.email.toLowerCase().includes(search)
+                );
+            }
+
+            const list = document.getElementById('userList');
+            if (users.length === 0) {
+                list.innerHTML = `<div class="empty-list">
+                    <i class="fas fa-user-slash" style="font-size:1.8rem;color:var(--primary);margin-bottom:0.6rem;display:block;"></i>
+                    No users available
+                </div>`;
+                return;
+            }
+
+            list.innerHTML = users.map(u => `
+                <div class="user-list-item" onclick="startChatWith('${u.email}')">
+                    <div class="conv-avatar role-${u.role}">${(u.name || 'U').charAt(0).toUpperCase()}</div>
+                    <div style="flex:1;min-width:0;">
+                        <div class="name">
+                            ${u.name}
+                            <span class="role-tag ${u.role}">${ROLE_LABELS[u.role] || u.role}</span>
+                        </div>
+                        <div class="email">${u.email}</div>
+                    </div>
+                    <i class="fas fa-arrow-right" style="color:var(--primary);"></i>
+                </div>
+            `).join('');
+        }
+
+        function startChatWith(email) {
+            const convId = findOrCreateConversation(email);
+            closeNewChat();
+            activeChatId = convId;
+            openChat(convId);
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type === 'error' ? 'error' : '');
+            t.innerHTML = `<i class="fas fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}"></i> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => {
+                t.style.animation = 'toastIn 0.3s reverse';
+                setTimeout(() => t.remove(), 300);
+            }, 2500);
+        }
+
+        function updateAuthButtons() {
+            const c = document.getElementById('authButtons');
+            if (currentUserData) {
+                c.innerHTML = `
+                    <a href="account.html" class="user-chip" title="My Account">
+                        <span class="avatar">${(currentUserData.name || 'U').charAt(0).toUpperCase()}</span>
+                        ${currentUserData.name}
+                    </a>
+                    <button class="btn btn-outline" onclick="logout()" title="Logout"><i class="fas fa-right-from-bracket"></i></button>
+                `;
+            } else {
+                c.innerHTML = `<a href="login.html" class="btn btn-primary">Login</a>`;
+            }
+        }
+
+        function logout() {
+            if (typeof NovaraAPI !== 'undefined') NovaraAPI.clearSession();
+            else localStorage.removeItem('currentUser');
+            window.location.href = 'index.html';
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('darkModeBtn').innerHTML = isDark
+                ? '<i class="fas fa-sun"></i>'
+                : '<i class="fas fa-moon"></i>';
+        }
+
+        document.getElementById('newChatModal').addEventListener('click', e => {
+            if (e.target.id === 'newChatModal') closeNewChat();
+        });
+
+        // Live sync across tabs (so the other party sees messages in real-time)
+        window.addEventListener('storage', e => {
+            if (e.key === 'novara_conversations') {
+                renderConversations();
+                if (activeChatId) {
+                    markAsRead(activeChatId);
+                    renderMessages();
+                }
+            }
+        });
+
+        // Also poll every 2 seconds for same-tab simulation
+        setInterval(() => {
+            if (activeChatId) {
+                renderMessages();
+            }
+            renderConversations();
+        }, 2500);
+
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark');
+            document.getElementById('darkModeBtn').innerHTML = '<i class="fas fa-sun"></i>';
+        }
+
+        updateAuthButtons();
+        renderApp();
+    </script>
+</body>
+</html>

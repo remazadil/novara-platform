@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sign In — Novara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #C9A961;
+            --primary-dark: #A8843A;
+            --violet: #D4AF37;
+            --pink: #B8860B;
+            --dark: #0F172A;
+            --gray-500: #6B7280;
+            --gray-100: #F5EFE0;
+            --light: #FBF8F0;
+            --white: #FFFFFF;
+            --gradient-primary: linear-gradient(135deg, #C9A961 0%, #D4AF37 50%, #B8860B 100%);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection { background: var(--primary); color: white; }
+
+        .auth-wrapper {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* Left panel - Branding */
+        .auth-brand {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-brand::before {
+            content: '';
+            position: absolute; top: -20%; right: -20%;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 60%);
+            animation: orb-float 16s ease-in-out infinite;
+        }
+
+        .auth-brand::after {
+            content: '';
+            position: absolute; bottom: -30%; left: -10%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(184, 134, 11, 0.35), transparent 60%);
+            animation: orb-float 20s ease-in-out infinite reverse;
+        }
+
+        @keyframes orb-float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(-50px, 50px); }
+        }
+
+        .brand-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.75rem;
+            font-weight: 700;
+            display: flex; align-items: center; gap: 0.6rem;
+            position: relative;
+            z-index: 1;
+            text-decoration: none;
+            color: white;
+        }
+
+        .brand-logo-icon {
+            width: 42px; height: 42px;
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .brand-content {
+            position: relative;
+            z-index: 1;
+            max-width: 480px;
+        }
+
+        .brand-content h1 {
+            font-size: clamp(2rem, 4vw, 3.25rem);
+            font-weight: 800;
+            letter-spacing: -0.025em;
+            line-height: 1.1;
+            margin-bottom: 1.25rem;
+        }
+
+        .brand-content p {
+            font-size: 1.1rem;
+            opacity: 0.92;
+            line-height: 1.65;
+            margin-bottom: 2rem;
+        }
+
+        .brand-features {
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .brand-feature {
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            font-size: 0.96rem;
+            opacity: 0.95;
+        }
+
+        .brand-feature-icon {
+            width: 32px; height: 32px;
+            background: rgba(255,255,255,0.18);
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(10px);
+        }
+
+        .brand-footer {
+            position: relative;
+            z-index: 1;
+            opacity: 0.75;
+            font-size: 0.85rem;
+        }
+
+        /* Right panel - Form */
+        .auth-form-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 2rem;
+            background: var(--light);
+        }
+
+        .auth-form {
+            width: 100%;
+            max-width: 420px;
+            animation: fadeUp 0.6s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-form-header {
+            margin-bottom: 2.5rem;
+        }
+
+        .auth-form-header h2 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .auth-form-header p {
+            color: var(--gray-500);
+            font-size: 0.98rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 600;
+            margin-bottom: 0.6rem;
+            color: var(--dark);
+        }
+
+        .form-input-wrap {
+            position: relative;
+        }
+
+        .form-input-wrap > i.field-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500);
+            font-size: 0.95rem;
+            transition: var(--transition);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 0.95rem 1rem 0.95rem 2.85rem;
+            border: 1.5px solid rgba(15, 23, 42, 0.1);
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 0.98rem;
+            color: var(--dark);
+            background: var(--white);
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .form-input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(201, 169, 97, 0.1);
+        }
+
+        .form-input-wrap:focus-within > i.field-icon {
+            color: var(--primary);
+        }
+
+        .form-input-wrap.has-toggle .form-input {
+            padding-right: 2.85rem;
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 0.5rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--gray-500);
+            cursor: pointer;
+            font-size: 1rem;
+            transition: var(--transition);
+            z-index: 3;
+            width: 2.25rem;
+            height: 2.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+        }
+        .password-toggle:hover { color: var(--primary); background: rgba(201, 169, 97, 0.08); }
+        .password-toggle i { pointer-events: none; }
+
+        .form-options {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--gray-500);
+            cursor: pointer;
+        }
+
+        .remember input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 16px; height: 16px;
+            cursor: pointer;
+        }
+
+        .forgot-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+        .forgot-link:hover { color: var(--primary-dark); }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 30px rgba(201, 169, 97, 0.35);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.6s;
+        }
+        .btn-submit:hover::before { left: 100%; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(201, 169, 97, 0.45); }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.75rem 0;
+            color: var(--gray-500);
+            font-size: 0.85rem;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: rgba(15, 23, 42, 0.1);
+        }
+
+        .demo-accounts {
+            background: rgba(201, 169, 97, 0.05);
+            border: 1px solid rgba(201, 169, 97, 0.15);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .demo-accounts h4 {
+            font-size: 0.85rem;
+            color: var(--primary);
+            margin-bottom: 0.65rem;
+            font-weight: 700;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+
+        .demo-account {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            color: var(--gray-500);
+            padding: 0.4rem 0;
+            border-bottom: 1px dashed rgba(201, 169, 97, 0.1);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+        .demo-account:last-child { border-bottom: none; }
+        .demo-account:hover { color: var(--primary); }
+
+        .auth-switch {
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 0.95rem;
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+        }
+        .auth-switch a:hover { text-decoration: underline; }
+
+        .back-home {
+            position: absolute;
+            top: 2rem; left: 2rem;
+            color: var(--gray-500);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex; align-items: center; gap: 0.5rem;
+            transition: var(--transition);
+        }
+        .back-home:hover { color: var(--primary); transform: translateX(-3px); }
+
+        /* Modal */
+        .modal-overlay {
+            display: none;
+            position: fixed; inset: 0;
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(8px);
+            z-index: 9000;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            animation: fadeIn 0.3s ease;
+        }
+        .modal-overlay.active { display: flex; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .modal-box {
+            background: var(--white);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 440px;
+            box-shadow: 0 30px 80px rgba(0,0,0,0.25);
+            animation: modalIn 0.4s ease;
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .modal-icon {
+            width: 64px; height: 64px;
+            margin: 0 auto 1.25rem;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.6rem;
+        }
+
+        .modal-box h3 {
+            text-align: center;
+            font-size: 1.4rem; font-weight: 800;
+            letter-spacing: -0.01em;
+            margin-bottom: 0.5rem;
+        }
+
+        .modal-box .modal-desc {
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 0.92rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1rem;
+        }
+
+        .modal-actions button {
+            flex: 1;
+            padding: 0.85rem;
+            border-radius: 12px;
+            border: none;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 0.95rem;
+        }
+
+        .btn-cancel {
+            background: var(--gray-100);
+            color: var(--dark);
+        }
+        .btn-cancel:hover { background: rgba(201, 169, 97, 0.15); }
+
+        .btn-confirm {
+            background: var(--gradient-primary);
+            color: white;
+        }
+        .btn-confirm:hover { transform: translateY(-2px); }
+
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--dark); color: white;
+            padding: 1rem 1.5rem; border-radius: var(--radius-md);
+            z-index: 9999;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 0.75rem;
+            font-weight: 500;
+            animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid #10B981;
+        }
+        .toast.error { border-left-color: #EF4444; }
+        @keyframes toastIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 900px) {
+            .auth-wrapper { grid-template-columns: 1fr; }
+            .auth-brand { padding: 2.5rem 2rem; min-height: auto; }
+            .brand-content h1 { font-size: 2rem; }
+            .brand-features { display: none; }
+            .brand-footer { display: none; }
+            .back-home { top: 1.5rem; left: 1.5rem; color: white; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-brand">
+            <a href="index.html" class="brand-logo">
+                <div class="brand-logo-icon"><i class="fas fa-home"></i></div>
+                Novara
+            </a>
+
+            <div class="brand-content">
+                <h1>Welcome back to your perfect home journey.</h1>
+                <p>Continue exploring premium student accommodations curated just for you.</p>
+                <div class="brand-features">
+                    <div class="brand-feature">
+                        <div class="brand-feature-icon"><i class="fas fa-shield-halved"></i></div>
+                        100% Verified Listings
+                    </div>
+                    <div class="brand-feature">
+                        <div class="brand-feature-icon"><i class="fas fa-bolt"></i></div>
+                        Instant Booking Updates
+                    </div>
+                    <div class="brand-feature">
+                        <div class="brand-feature-icon"><i class="fas fa-headset"></i></div>
+                        24/7 Student Support
+                    </div>
+                </div>
+            </div>
+
+            <p class="brand-footer">© 2026 Novara · Empowering student living in Oman</p>
+        </div>
+
+        <div class="auth-form-wrap">
+            <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Back to home</a>
+
+            <div class="auth-form">
+                <div class="auth-form-header">
+                    <h2>Sign in</h2>
+                    <p>Enter your credentials to access your account</p>
+                </div>
+
+                <div class="demo-accounts">
+                    <h4><i class="fas fa-info-circle"></i> Demo Accounts (click to fill)</h4>
+                    <div class="demo-account" onclick="fillDemo('student@novara.com','student123')">
+                        <span><i class="fas fa-graduation-cap" style="color:var(--primary);margin-right:0.4rem;"></i>Student</span>
+                        <span>student@novara.com</span>
+                    </div>
+                    <div class="demo-account" onclick="fillDemo('owner@novara.com','owner123')">
+                        <span><i class="fas fa-key" style="color:var(--primary);margin-right:0.4rem;"></i>Owner</span>
+                        <span>owner@novara.com</span>
+                    </div>
+                    <div class="demo-account" onclick="fillDemo('service@novara.com','service123')">
+                        <span><i class="fas fa-screwdriver-wrench" style="color:var(--primary);margin-right:0.4rem;"></i>Service Owner</span>
+                        <span>service@novara.com</span>
+                    </div>
+                    <div class="demo-account" onclick="fillDemo('admin@novara.com','admin123')">
+                        <span><i class="fas fa-shield-halved" style="color:var(--primary);margin-right:0.4rem;"></i>Admin</span>
+                        <span>admin@novara.com</span>
+                    </div>
+                </div>
+
+                <form id="loginForm" onsubmit="return loginUser(event)">
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <div class="form-input-wrap">
+                            <i class="fas fa-envelope field-icon"></i>
+                            <input type="email" id="email" class="form-input" required placeholder="you@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="form-input-wrap has-toggle">
+                            <i class="fas fa-lock field-icon"></i>
+                            <input type="password" id="password" class="form-input" required placeholder="Enter your password" autocomplete="current-password">
+                            <button type="button" class="password-toggle" onclick="togglePassword()" aria-label="Show password" title="Show password">
+                                <i id="eyeIcon" class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="form-options">
+                        <label class="remember">
+                            <input type="checkbox"> Remember me
+                        </label>
+                        <a href="#" class="forgot-link" onclick="openForgotModal(event)">Forgot password?</a>
+                    </div>
+
+                    <button type="submit" class="btn-submit">
+                        Sign In <i class="fas fa-arrow-right" style="margin-left:0.4rem;"></i>
+                    </button>
+                </form>
+
+                <div class="divider">or</div>
+
+                <p class="auth-switch">
+                    Don't have an account? <a href="register.html">Create one</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Forgot Password Modal -->
+    <div class="modal-overlay" id="forgotModal">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon"><i class="fas fa-key"></i></div>
+            <h3 id="modalTitle">Forgot Password?</h3>
+            <p class="modal-desc" id="modalDesc">Enter your registered email and we'll help you reset it.</p>
+
+            <div id="step1">
+                <div class="form-group">
+                    <label class="form-label">Email Address</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-envelope field-icon"></i>
+                        <input type="email" id="forgotEmail" class="form-input" placeholder="you@example.com">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeForgotModal()">Cancel</button>
+                    <button class="btn-confirm" onclick="verifyEmail()">Continue <i class="fas fa-arrow-right" style="margin-left:0.3rem;"></i></button>
+                </div>
+            </div>
+
+            <div id="step2" style="display:none;">
+                <div class="form-group">
+                    <label class="form-label">New Password</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-lock field-icon"></i>
+                        <input type="password" id="newPassword" class="form-input" placeholder="At least 6 characters">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Confirm New Password</label>
+                    <div class="form-input-wrap">
+                        <i class="fas fa-lock field-icon"></i>
+                        <input type="password" id="confirmPassword" class="form-input" placeholder="Re-enter password">
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button class="btn-cancel" onclick="closeForgotModal()">Cancel</button>
+                    <button class="btn-confirm" onclick="resetPassword()"><i class="fas fa-check" style="margin-right:0.3rem;"></i> Reset Password</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script>
+        let forgotEmailValue = '';
+
+        function openForgotModal(e) {
+            if (e) e.preventDefault();
+            document.getElementById('forgotModal').classList.add('active');
+            document.getElementById('step1').style.display = 'block';
+            document.getElementById('step2').style.display = 'none';
+            document.getElementById('forgotEmail').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+            document.getElementById('modalTitle').textContent = 'Forgot Password?';
+            document.getElementById('modalDesc').textContent = "Enter your registered email and we'll help you reset it.";
+            document.getElementById('modalIcon').innerHTML = '<i class="fas fa-key"></i>';
+            setTimeout(() => document.getElementById('forgotEmail').focus(), 100);
+        }
+
+        function closeForgotModal() {
+            document.getElementById('forgotModal').classList.remove('active');
+        }
+
+        function verifyEmail() {
+            const email = document.getElementById('forgotEmail').value.trim();
+            if (!email) { showToast('Please enter your email', 'error'); return; }
+            const users = JSON.parse(localStorage.getItem('novara_users') || '[]');
+            const user = users.find(u => u.email.toLowerCase() === email.toLowerCase());
+            if (!user) {
+                showToast('No account found with this email', 'error');
+                return;
+            }
+            forgotEmailValue = email;
+            document.getElementById('step1').style.display = 'none';
+            document.getElementById('step2').style.display = 'block';
+            document.getElementById('modalTitle').textContent = 'Set New Password';
+            document.getElementById('modalDesc').textContent = `For ${email}`;
+            document.getElementById('modalIcon').innerHTML = '<i class="fas fa-lock-open"></i>';
+            setTimeout(() => document.getElementById('newPassword').focus(), 100);
+        }
+
+        function resetPassword() {
+            const pw = document.getElementById('newPassword').value;
+            const cpw = document.getElementById('confirmPassword').value;
+            if (pw.length < 6) { showToast('Password must be at least 6 characters', 'error'); return; }
+            if (pw !== cpw) { showToast('Passwords do not match', 'error'); return; }
+
+            const users = JSON.parse(localStorage.getItem('novara_users') || '[]');
+            const idx = users.findIndex(u => u.email.toLowerCase() === forgotEmailValue.toLowerCase());
+            if (idx === -1) { showToast('Account not found', 'error'); return; }
+            users[idx].password = pw;
+            localStorage.setItem('novara_users', JSON.stringify(users));
+
+            document.getElementById('modalIcon').innerHTML = '<i class="fas fa-circle-check"></i>';
+            document.getElementById('modalTitle').textContent = 'Password Reset!';
+            document.getElementById('modalDesc').textContent = 'You can now sign in with your new password.';
+            document.getElementById('step2').innerHTML = `
+                <div class="modal-actions">
+                    <button class="btn-confirm" style="flex:1;" onclick="closeForgotModal();document.getElementById('email').value='${forgotEmailValue}';document.getElementById('password').focus();">
+                        Sign in now <i class="fas fa-arrow-right" style="margin-left:0.3rem;"></i>
+                    </button>
+                </div>`;
+            showToast('Password reset successfully');
+        }
+
+        document.getElementById('forgotModal').addEventListener('click', e => {
+            if (e.target.id === 'forgotModal') closeForgotModal();
+        });
+
+        function togglePassword() {
+            const pw = document.getElementById('password');
+            const eye = document.getElementById('eyeIcon');
+            const btn = pw?.closest('.form-input-wrap')?.querySelector('.password-toggle');
+            const show = pw.type === 'password';
+            pw.type = show ? 'text' : 'password';
+            eye.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            if (btn) {
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                btn.title = show ? 'Hide password' : 'Show password';
+            }
+        }
+
+        function fillDemo(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type === 'error' ? 'error' : '');
+            t.innerHTML = `<i class="fas fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}"></i> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => {
+                t.style.animation = 'toastIn 0.3s reverse';
+                setTimeout(() => t.remove(), 300);
+            }, 2500);
+        }
+
+        async function loginUser(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            try {
+                const { token, user } = await NovaraAPI.login(email, password);
+                NovaraAPI.saveSession(token, user);
+                showToast(`Welcome back, ${user.name}!`);
+                setTimeout(() => {
+                    if (user.role === 'admin') window.location.href = 'admin-dashboard.html';
+                    else window.location.href = 'index.html';
+                }, 900);
+            } catch (err) {
+                showToast(err.message || 'Invalid email or password', 'error');
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

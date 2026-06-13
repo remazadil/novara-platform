@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Account — Novara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #C9A961;
+            --primary-dark: #A8843A;
+            --violet: #D4AF37;
+            --pink: #B8860B;
+            --emerald: #10B981;
+            --dark: #0F172A;
+            --gray-500: #6B7280;
+            --gray-100: #F5EFE0;
+            --light: #FBF8F0;
+            --white: #FFFFFF;
+            --gradient-primary: linear-gradient(135deg, #C9A961 0%, #D4AF37 50%, #B8860B 100%);
+            --gradient-emerald: linear-gradient(135deg, #A8843A 0%, #D4AF37 50%, #E5C896 100%);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        ::selection { background: var(--primary); color: white; }
+
+        .auth-wrapper {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+        }
+
+        /* Right panel - Branding (swapped from login) */
+        .auth-brand {
+            background: var(--gradient-emerald);
+            color: white;
+            padding: 3rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+            overflow: hidden;
+            order: 2;
+        }
+
+        .auth-brand::before {
+            content: '';
+            position: absolute; top: -20%; left: -20%;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(255,255,255,0.18), transparent 60%);
+            animation: orb-float 16s ease-in-out infinite;
+        }
+
+        .auth-brand::after {
+            content: '';
+            position: absolute; bottom: -30%; right: -10%;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(212, 175, 55, 0.35), transparent 60%);
+            animation: orb-float 20s ease-in-out infinite reverse;
+        }
+
+        @keyframes orb-float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(50px, -50px); }
+        }
+
+        .brand-logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.75rem; font-weight: 700;
+            display: flex; align-items: center; gap: 0.6rem;
+            position: relative; z-index: 1;
+            text-decoration: none; color: white;
+        }
+
+        .brand-logo-icon {
+            width: 42px; height: 42px;
+            background: rgba(255,255,255,0.18);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+        }
+
+        .brand-content { position: relative; z-index: 1; max-width: 480px; }
+
+        .brand-content h1 {
+            font-size: clamp(2rem, 4vw, 3.25rem);
+            font-weight: 800; letter-spacing: -0.025em;
+            line-height: 1.1; margin-bottom: 1.25rem;
+        }
+
+        .brand-content p {
+            font-size: 1.1rem; opacity: 0.92;
+            line-height: 1.65; margin-bottom: 2rem;
+        }
+
+        .testimonial {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.18);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+        }
+
+        .testimonial-quote {
+            font-size: 0.96rem;
+            line-height: 1.6;
+            margin-bottom: 1rem;
+            opacity: 0.95;
+        }
+
+        .testimonial-author {
+            display: flex; align-items: center; gap: 0.75rem;
+        }
+
+        .testimonial-avatar {
+            width: 42px; height: 42px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.25);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700; font-size: 1rem;
+        }
+
+        .testimonial-info { display: flex; flex-direction: column; }
+        .testimonial-name { font-weight: 700; font-size: 0.95rem; }
+        .testimonial-role { font-size: 0.8rem; opacity: 0.8; }
+
+        .brand-footer {
+            position: relative; z-index: 1;
+            opacity: 0.75; font-size: 0.85rem;
+        }
+
+        /* Left panel - Form */
+        .auth-form-wrap {
+            display: flex; align-items: center; justify-content: center;
+            padding: 3rem 2rem;
+            background: var(--light);
+            order: 1;
+            position: relative;
+        }
+
+        .auth-form {
+            width: 100%; max-width: 440px;
+            animation: fadeUp 0.6s ease;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .auth-form-header { margin-bottom: 2rem; }
+        .auth-form-header h2 {
+            font-size: 2rem; font-weight: 800;
+            letter-spacing: -0.02em; margin-bottom: 0.5rem;
+        }
+        .auth-form-header p { color: var(--gray-500); font-size: 0.98rem; }
+
+        .form-group { margin-bottom: 1.1rem; }
+
+        .form-label {
+            display: block; font-size: 0.88rem;
+            font-weight: 600; margin-bottom: 0.55rem;
+            color: var(--dark);
+        }
+
+        .form-input-wrap { position: relative; }
+
+        .form-input-wrap > i.field-icon {
+            position: absolute; left: 1rem; top: 50%;
+            transform: translateY(-50%);
+            color: var(--gray-500); font-size: 0.95rem;
+            transition: var(--transition); pointer-events: none;
+            z-index: 1;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 0.9rem 1rem 0.9rem 2.85rem;
+            border: 1.5px solid rgba(15, 23, 42, 0.1);
+            border-radius: var(--radius-md);
+            font-family: inherit; font-size: 0.95rem;
+            color: var(--dark); background: var(--white);
+            transition: var(--transition); outline: none;
+        }
+
+        .form-input:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(201, 169, 97, 0.1);
+        }
+
+        .form-input-wrap:focus-within > i.field-icon { color: var(--primary); }
+
+        .form-input-wrap.has-toggle .form-input {
+            padding-right: 2.85rem;
+        }
+
+        .password-toggle {
+            position: absolute; right: 0.5rem; top: 50%;
+            transform: translateY(-50%);
+            background: none; border: none;
+            color: var(--gray-500); cursor: pointer;
+            font-size: 1rem; transition: var(--transition);
+            z-index: 3;
+            width: 2.25rem; height: 2.25rem;
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 8px;
+        }
+        .password-toggle:hover { color: var(--primary); background: rgba(201, 169, 97, 0.08); }
+        .password-toggle i { pointer-events: none; }
+
+        /* Password strength */
+        .password-strength {
+            display: flex; gap: 0.3rem; margin-top: 0.5rem;
+        }
+        .strength-bar {
+            flex: 1; height: 4px;
+            background: var(--gray-100);
+            border-radius: 100px;
+            transition: var(--transition);
+        }
+        .strength-bar.active.weak { background: #EF4444; }
+        .strength-bar.active.medium { background: #F59E0B; }
+        .strength-bar.active.strong { background: #10B981; }
+        .strength-label {
+            font-size: 0.78rem;
+            margin-top: 0.4rem;
+            font-weight: 600;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+        }
+        @media (min-width: 480px) {
+            .role-selector { grid-template-columns: repeat(4, 1fr); }
+        }
+
+        .role-option {
+            border: 1.5px solid rgba(15, 23, 42, 0.1);
+            background: var(--white);
+            border-radius: var(--radius-md);
+            padding: 0.85rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            font-family: inherit;
+            font-weight: 600; font-size: 0.85rem;
+            color: var(--dark);
+            display: flex; flex-direction: column;
+            align-items: center; gap: 0.4rem;
+        }
+
+        .role-option i { font-size: 1.3rem; color: var(--gray-500); transition: var(--transition); }
+        .role-option:hover { border-color: var(--primary); }
+        .role-option.active {
+            border-color: var(--primary);
+            background: rgba(201, 169, 97, 0.08);
+            color: var(--primary);
+        }
+        .role-option.active i { color: var(--primary); }
+
+        .terms {
+            display: flex; align-items: flex-start;
+            gap: 0.6rem;
+            margin: 1.2rem 0 1.5rem;
+            font-size: 0.85rem;
+            color: var(--gray-500);
+        }
+
+        .terms input[type="checkbox"] {
+            accent-color: var(--primary);
+            width: 16px; height: 16px;
+            cursor: pointer;
+            margin-top: 0.15rem;
+        }
+
+        .terms a { color: var(--primary); text-decoration: none; font-weight: 600; }
+        .terms a:hover { text-decoration: underline; }
+
+        .btn-submit {
+            width: 100%;
+            padding: 1rem;
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            border-radius: var(--radius-md);
+            font-family: inherit;
+            font-size: 1rem; font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 30px rgba(201, 169, 97, 0.35);
+            position: relative; overflow: hidden;
+        }
+
+        .btn-submit::before {
+            content: '';
+            position: absolute; top: 0; left: -100%;
+            width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: 0.6s;
+        }
+        .btn-submit:hover::before { left: 100%; }
+        .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(201, 169, 97, 0.45); }
+
+        .auth-switch {
+            text-align: center;
+            color: var(--gray-500);
+            font-size: 0.95rem;
+            margin-top: 1.5rem;
+        }
+        .auth-switch a { color: var(--primary); text-decoration: none; font-weight: 700; }
+        .auth-switch a:hover { text-decoration: underline; }
+
+        .back-home {
+            position: absolute; top: 2rem; left: 2rem;
+            color: var(--gray-500); text-decoration: none;
+            font-size: 0.9rem; font-weight: 600;
+            display: flex; align-items: center; gap: 0.5rem;
+            transition: var(--transition);
+        }
+        .back-home:hover { color: var(--primary); transform: translateX(-3px); }
+
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--dark); color: white;
+            padding: 1rem 1.5rem; border-radius: var(--radius-md);
+            z-index: 9999;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 0.75rem;
+            font-weight: 500;
+            animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid var(--emerald);
+        }
+        .toast.error { border-left-color: #EF4444; }
+        @keyframes toastIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 900px) {
+            .auth-wrapper { grid-template-columns: 1fr; }
+            .auth-brand { order: 1; padding: 2.5rem 2rem; }
+            .auth-form-wrap { order: 2; }
+            .brand-content h1 { font-size: 1.75rem; }
+            .testimonial { display: none; }
+            .brand-footer { display: none; }
+            .back-home { color: white; }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-wrapper">
+        <div class="auth-form-wrap">
+            <a href="index.html" class="back-home"><i class="fas fa-arrow-left"></i> Back to home</a>
+
+            <div class="auth-form">
+                <div class="auth-form-header">
+                    <h2>Create your account</h2>
+                    <p>Join 5,000+ students already finding their perfect home</p>
+                </div>
+
+                <form id="registerForm" onsubmit="return registerUser(event)">
+                    <div class="form-group">
+                        <label class="form-label">Full Name</label>
+                        <div class="form-input-wrap">
+                            <i class="fas fa-user field-icon"></i>
+                            <input type="text" id="fullName" class="form-input" required placeholder="e.g. Ahmed Al Balushi" pattern="[\p{L}][\p{L}\s'.-]*" title="Letters only — no numbers">
+                            <small id="nameHint" style="font-size:0.8rem;color:var(--gray-500);">Name: letters only (for client name), no numbers</small>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Email Address</label>
+                        <div class="form-input-wrap">
+                            <i class="fas fa-envelope field-icon"></i>
+                            <input type="email" id="email" class="form-input" required placeholder="you@example.com">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Password</label>
+                        <div class="form-input-wrap has-toggle">
+                            <i class="fas fa-lock field-icon"></i>
+                            <input type="password" id="password" class="form-input" required placeholder="Create a strong password" oninput="checkStrength()" autocomplete="new-password">
+                            <button type="button" class="password-toggle" onclick="togglePassword()" aria-label="Show password" title="Show password">
+                                <i id="eyeIcon" class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="password-strength">
+                            <div class="strength-bar" id="bar1"></div>
+                            <div class="strength-bar" id="bar2"></div>
+                            <div class="strength-bar" id="bar3"></div>
+                            <div class="strength-bar" id="bar4"></div>
+                        </div>
+                        <div class="strength-label" id="strengthLabel" style="color:var(--gray-500);">Password strength</div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">I am a</label>
+                        <div class="role-selector">
+                            <button type="button" class="role-option active" data-role="student" onclick="selectRole(this)">
+                                <i class="fas fa-graduation-cap"></i>
+                                Student
+                            </button>
+                            <button type="button" class="role-option" data-role="owner" onclick="selectRole(this)">
+                                <i class="fas fa-key"></i>
+                                Owner
+                            </button>
+                            <button type="button" class="role-option" data-role="service" onclick="selectRole(this)">
+                                <i class="fas fa-screwdriver-wrench"></i>
+                                Service
+                            </button>
+                            <button type="button" class="role-option" data-role="admin" onclick="selectRole(this)">
+                                <i class="fas fa-shield-halved"></i>
+                                Admin
+                            </button>
+                        </div>
+                    </div>
+
+                    <label class="terms">
+                        <input type="checkbox" id="agreeTerms" required>
+                        <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a></span>
+                    </label>
+
+                    <button type="submit" class="btn-submit">
+                        Create Account <i class="fas fa-arrow-right" style="margin-left:0.4rem;"></i>
+                    </button>
+                </form>
+
+                <p class="auth-switch">
+                    Already have an account? <a href="login.html">Sign in</a>
+                </p>
+            </div>
+        </div>
+
+        <div class="auth-brand">
+            <a href="index.html" class="brand-logo">
+                <div class="brand-logo-icon"><i class="fas fa-home"></i></div>
+                Novara
+            </a>
+
+            <div class="brand-content">
+                <h1>Start your journey to a perfect student home.</h1>
+                <p>Join thousands of students who trust Novara to find safe, verified, and affordable accommodations.</p>
+
+                <div class="testimonial">
+                    <div class="testimonial-quote">
+                        "I found my dream studio near SQU in just 2 days. The verified listings made me feel safe and the process was super smooth."
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="testimonial-avatar">A</div>
+                        <div class="testimonial-info">
+                            <span class="testimonial-name">Ahmed Al-Balushi</span>
+                            <span class="testimonial-role">Student at SQU</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p class="brand-footer">© 2026 Novara · Empowering student living in Oman</p>
+        </div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script>
+        let selectedRole = 'student';
+
+        document.getElementById('fullName').addEventListener('input', function () {
+            const hint = document.getElementById('nameHint');
+            if (!this.value.trim()) {
+                hint.textContent = 'Name: letters only (for client name), no numbers';
+                hint.style.color = 'var(--gray-500)';
+                return;
+            }
+            if (!NovaraAPI.isLettersOnlyName(this.value)) {
+                hint.textContent = 'Remove numbers — use letters only';
+                hint.style.color = '#EF4444';
+            } else {
+                hint.textContent = 'Name looks good';
+                hint.style.color = '#10B981';
+            }
+        });
+
+        function selectRole(el) {
+            document.querySelectorAll('.role-option').forEach(o => o.classList.remove('active'));
+            el.classList.add('active');
+            selectedRole = el.dataset.role;
+        }
+
+        function togglePassword() {
+            const pw = document.getElementById('password');
+            const eye = document.getElementById('eyeIcon');
+            const btn = pw?.closest('.form-input-wrap')?.querySelector('.password-toggle');
+            const show = pw.type === 'password';
+            pw.type = show ? 'text' : 'password';
+            eye.className = show ? 'fas fa-eye-slash' : 'fas fa-eye';
+            if (btn) {
+                btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+                btn.title = show ? 'Hide password' : 'Show password';
+            }
+        }
+
+        function checkStrength() {
+            const pw = document.getElementById('password').value;
+            const bars = ['bar1','bar2','bar3','bar4'].map(id => document.getElementById(id));
+            const label = document.getElementById('strengthLabel');
+            bars.forEach(b => b.classList.remove('active','weak','medium','strong'));
+
+            if (!pw) { label.textContent = 'Password strength'; label.style.color = 'var(--gray-500)'; return; }
+
+            let strength = 0;
+            if (pw.length >= 6) strength++;
+            if (pw.length >= 10) strength++;
+            if (/[A-Z]/.test(pw) && /[a-z]/.test(pw)) strength++;
+            if (/\d/.test(pw) && /[^A-Za-z0-9]/.test(pw)) strength++;
+
+            const klass = strength <= 1 ? 'weak' : strength <= 2 ? 'medium' : 'strong';
+            const labelText = strength <= 1 ? 'Weak password' : strength <= 2 ? 'Medium password' : 'Strong password';
+            const labelColor = strength <= 1 ? '#EF4444' : strength <= 2 ? '#F59E0B' : '#10B981';
+
+            for (let i = 0; i < strength; i++) bars[i].classList.add('active', klass);
+            label.textContent = labelText;
+            label.style.color = labelColor;
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type === 'error' ? 'error' : '');
+            t.innerHTML = `<i class="fas fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}"></i> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => {
+                t.style.animation = 'toastIn 0.3s reverse';
+                setTimeout(() => t.remove(), 300);
+            }, 2500);
+        }
+
+        async function registerUser(event) {
+            event.preventDefault();
+            const fullName = document.getElementById('fullName').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!NovaraAPI.isLettersOnlyName(fullName)) {
+                showToast('Name must be letters only (no numbers)', 'error');
+                return false;
+            }
+            if (password.length < 6) {
+                showToast('Password must be at least 6 characters', 'error');
+                return false;
+            }
+
+            try {
+                const { token, user } = await NovaraAPI.register({
+                    name: fullName,
+                    email,
+                    password,
+                    role: selectedRole
+                });
+                NovaraAPI.saveSession(token, user);
+                showToast(`Welcome to Novara, ${fullName}!`);
+                setTimeout(() => {
+                    window.location.href = selectedRole === 'admin' ? 'admin-dashboard.html' : 'index.html';
+                }, 1100);
+            } catch (err) {
+                showToast(err.message || 'Registration failed', 'error');
+            }
+            return false;
+        }
+    </script>
+</body>
+</html>

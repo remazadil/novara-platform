@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Listings — Novara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --primary: #C9A961;
+            --primary-dark: #A8843A;
+            --primary-light: #E5C896;
+            --secondary: #10B981;
+            --accent: #E5C896;
+            --violet: #D4AF37;
+            --dark: #0F172A;
+            --dark-2: #1E293B;
+            --gray-700: #374151;
+            --gray-500: #6B7280;
+            --gray-100: #F5EFE0;
+            --light: #FBF8F0;
+            --white: #FFFFFF;
+            --gradient-primary: linear-gradient(135deg, #C9A961 0%, #D4AF37 50%, #B8860B 100%);
+            --gradient-soft: linear-gradient(135deg, #FBF8F0 0%, #F5E6D3 100%);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.10);
+            --shadow-xl: 0 24px 60px rgba(201, 169, 97, 0.15);
+            --radius-md: 12px;
+            --radius-lg: 20px;
+            --radius-xl: 28px;
+            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--light);
+            color: var(--dark);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body.dark { background: var(--dark); color: var(--light); }
+        body.dark .navbar { background: rgba(15, 23, 42, 0.85); border-bottom-color: rgba(255,255,255,0.08); }
+        body.dark .nav-links a { color: #E2E8F0; }
+        body.dark .filter-sidebar,
+        body.dark .property-card,
+        body.dark .listings-toolbar { background: var(--dark-2); border-color: rgba(255,255,255,0.06); }
+        body.dark .filter-select,
+        body.dark .filter-input { background: var(--dark); border-color: rgba(255,255,255,0.1); color: var(--light); }
+
+        ::selection { background: var(--primary); color: white; }
+
+        .bg-orb {
+            position: fixed;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.25;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-orb.orb-1 { top: -150px; left: -150px; width: 400px; height: 400px; background: var(--primary); }
+        .bg-orb.orb-2 { bottom: 0; right: -150px; width: 400px; height: 400px; background: var(--violet); }
+
+        .navbar {
+            position: sticky; top: 0; z-index: 100;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: saturate(180%) blur(20px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+        }
+
+        .nav-container {
+            max-width: 1280px; margin: 0 auto;
+            padding: 1.1rem 2rem;
+            display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+        }
+
+        .logo {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 1.6rem; font-weight: 700;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text; background-clip: text;
+            color: transparent;
+            text-decoration: none;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .logo-icon {
+            width: 36px; height: 36px;
+            background: var(--gradient-primary);
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.1rem;
+            -webkit-text-fill-color: white;
+        }
+
+        .nav-links { display: flex; gap: 2.2rem; align-items: center; }
+        .nav-links a {
+            text-decoration: none; color: var(--gray-700);
+            font-weight: 500; font-size: 0.95rem;
+            position: relative; transition: var(--transition);
+        }
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a.active { color: var(--primary); }
+        .nav-links a.active::after {
+            content: ''; position: absolute; bottom: -6px; left: 0;
+            width: 100%; height: 2px;
+            background: var(--gradient-primary); border-radius: 2px;
+        }
+
+        .nav-actions { display: flex; gap: 0.75rem; align-items: center; }
+
+        .dark-mode-toggle {
+            background: transparent;
+            border: 1px solid rgba(15, 23, 42, 0.1);
+            width: 40px; height: 40px;
+            border-radius: 10px; font-size: 1.1rem;
+            cursor: pointer; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center;
+        }
+        body.dark .dark-mode-toggle { border-color: rgba(255,255,255,0.1); color: var(--light); }
+        .dark-mode-toggle:hover { transform: rotate(20deg); }
+
+        .btn {
+            padding: 0.65rem 1.4rem;
+            border-radius: 10px; border: none;
+            cursor: pointer; font-weight: 600;
+            font-size: 0.92rem; font-family: inherit;
+            transition: var(--transition); text-decoration: none;
+            display: inline-flex; align-items: center; gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary); color: white;
+            box-shadow: 0 8px 20px rgba(201, 169, 97, 0.35);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(201, 169, 97, 0.5); }
+
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid rgba(15, 23, 42, 0.12);
+            color: var(--dark);
+        }
+        body.dark .btn-outline { border-color: rgba(255,255,255,0.15); color: var(--light); }
+        .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
+
+        .user-chip {
+            display: inline-flex; align-items: center; gap: 0.5rem;
+            background: var(--gradient-soft); color: var(--primary);
+            padding: 0.4rem 0.85rem 0.4rem 0.4rem;
+            border-radius: 100px; font-weight: 600; font-size: 0.88rem;
+        }
+        body.dark .user-chip { background: rgba(201, 169, 97, 0.15); }
+        a.user-chip { text-decoration: none; cursor: pointer; transition: var(--transition); }
+        a.user-chip:hover { opacity: 0.88; }
+        .user-chip .avatar {
+            width: 28px; height: 28px; border-radius: 50%;
+            background: var(--gradient-primary); color: white;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem; font-weight: 700;
+        }
+
+        /* Page Header */
+        .page-header {
+            max-width: 1280px; margin: 3rem auto 2rem;
+            padding: 0 2rem;
+            position: relative; z-index: 1;
+        }
+
+        .page-header h1 {
+            font-size: clamp(2rem, 4vw, 3rem);
+            font-weight: 800; letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text; background-clip: text;
+            color: transparent;
+        }
+
+        .page-header p { color: var(--gray-500); font-size: 1.05rem; }
+
+        /* Layout */
+        .listings-layout {
+            max-width: 1280px;
+            margin: 2rem auto 4rem;
+            padding: 0 2rem;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 2rem;
+            position: relative; z-index: 1;
+        }
+
+        /* Filter Sidebar */
+        .filter-sidebar {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 1.75rem;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            position: sticky;
+            top: 100px;
+            height: fit-content;
+            box-shadow: var(--shadow-md);
+        }
+
+        .filter-sidebar h3 {
+            font-size: 1.1rem; font-weight: 700;
+            margin-bottom: 1.5rem;
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .filter-group { margin-bottom: 1.75rem; }
+        .filter-group:last-child { margin-bottom: 0; }
+
+        .filter-label {
+            display: block;
+            font-size: 0.85rem; font-weight: 600;
+            color: var(--gray-700); margin-bottom: 0.75rem;
+        }
+        body.dark .filter-label { color: #CBD5E1; }
+
+        .filter-input, .filter-select {
+            width: 100%; padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            border: 1.5px solid rgba(15, 23, 42, 0.08);
+            font-family: inherit; font-size: 0.92rem;
+            color: var(--dark); background: var(--white);
+            transition: var(--transition);
+            outline: none;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(201, 169, 97, 0.1);
+        }
+
+        /* Price Range */
+        .range-wrap {
+            display: flex; align-items: center; gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            -webkit-appearance: none; appearance: none;
+            background: transparent;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-runnable-track {
+            height: 6px;
+            background: linear-gradient(to right, var(--primary), var(--violet));
+            border-radius: 100px;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            margin-top: -7px;
+            width: 20px; height: 20px;
+            background: white;
+            border: 3px solid var(--primary);
+            border-radius: 50%;
+            box-shadow: var(--shadow-md);
+            transition: var(--transition);
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 0 8px rgba(201, 169, 97, 0.15);
+        }
+
+        .price-display {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 0.75rem;
+            font-weight: 600;
+            color: var(--primary);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .type-chips {
+            display: flex; flex-wrap: wrap; gap: 0.5rem;
+        }
+
+        .type-chip {
+            padding: 0.5rem 0.9rem;
+            border: 1.5px solid rgba(15, 23, 42, 0.08);
+            border-radius: 100px;
+            cursor: pointer;
+            font-size: 0.85rem; font-weight: 600;
+            transition: var(--transition);
+            background: transparent;
+            font-family: inherit;
+            color: inherit;
+        }
+
+        .type-chip:hover { border-color: var(--primary); color: var(--primary); }
+        .type-chip.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        .reset-btn {
+            width: 100%; margin-top: 1rem;
+            padding: 0.75rem; border-radius: var(--radius-md);
+            background: transparent;
+            border: 1.5px solid rgba(15, 23, 42, 0.08);
+            font-family: inherit; font-weight: 600;
+            cursor: pointer; transition: var(--transition);
+            color: inherit;
+        }
+        .reset-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+        /* Listings Content */
+        .listings-content { min-height: 400px; }
+
+        .listings-toolbar {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            padding: 1rem 1.5rem;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .results-count {
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+        body.dark .results-count { color: #CBD5E1; }
+        .results-count span {
+            color: var(--primary);
+            font-family: 'Space Grotesk', sans-serif;
+        }
+
+        .sort-wrap {
+            display: flex; align-items: center; gap: 0.5rem;
+        }
+
+        .properties-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .property-card {
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            overflow: hidden;
+            border: 1px solid rgba(15, 23, 42, 0.05);
+            transition: var(--transition);
+            cursor: pointer;
+            animation: cardIn 0.5s ease backwards;
+        }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .property-card:hover {
+            transform: translateY(-8px);
+            box-shadow: var(--shadow-xl);
+            border-color: rgba(201, 169, 97, 0.2);
+        }
+
+        .property-image {
+            height: 200px;
+            background: var(--gradient-primary);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 4.5rem;
+            position: relative; overflow: hidden;
+        }
+
+        .property-image::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.25), transparent 60%);
+        }
+
+        .property-badge {
+            position: absolute; top: 1rem; left: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            color: var(--dark);
+            padding: 0.35rem 0.85rem;
+            border-radius: 100px;
+            font-size: 0.78rem; font-weight: 700;
+            backdrop-filter: blur(10px);
+            z-index: 2;
+        }
+
+        .favourite-btn-card {
+            position: absolute; top: 1rem; right: 1rem;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: none; width: 42px; height: 42px;
+            border-radius: 50%; cursor: pointer;
+            font-size: 1.1rem; color: var(--gray-700);
+            display: flex; align-items: center; justify-content: center;
+            transition: var(--transition); z-index: 10;
+        }
+
+        .favourite-btn-card:hover { transform: scale(1.15); color: #EF4444; }
+        .favourite-btn-card.active { background: #EF4444; color: white; }
+
+        .property-info { padding: 1.5rem; }
+
+        .property-title {
+            font-size: 1.1rem; font-weight: 700;
+            margin-bottom: 0.4rem; letter-spacing: -0.01em;
+        }
+
+        .property-location {
+            color: var(--gray-500); font-size: 0.88rem;
+            margin-bottom: 1rem;
+            display: flex; align-items: center; gap: 0.4rem;
+        }
+
+        .property-meta {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(15, 23, 42, 0.06);
+        }
+        body.dark .property-meta { border-top-color: rgba(255,255,255,0.06); }
+
+        .property-price {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700; font-size: 1.25rem;
+        }
+
+        .property-price span { font-size: 0.85rem; color: var(--gray-500); font-weight: 500; }
+
+        .property-rating {
+            color: #F59E0B; font-weight: 600; font-size: 0.92rem;
+            display: flex; align-items: center; gap: 0.3rem;
+        }
+
+        .view-details-btn {
+            background: var(--dark); color: white;
+            border: none; padding: 0.85rem;
+            border-radius: var(--radius-md);
+            width: 100%; cursor: pointer;
+            margin-top: 1.25rem;
+            font-family: inherit; font-weight: 600;
+            font-size: 0.92rem; transition: var(--transition);
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+        }
+        body.dark .view-details-btn { background: var(--white); color: var(--dark); }
+        .view-details-btn:hover {
+            background: var(--gradient-primary);
+            color: white; gap: 0.85rem;
+        }
+
+        .empty-state {
+            grid-column: 1/-1; text-align: center;
+            padding: 4rem 2rem;
+            background: var(--white);
+            border-radius: var(--radius-lg);
+            border: 1px dashed rgba(15, 23, 42, 0.15);
+        }
+        body.dark .empty-state { background: var(--dark-2); border-color: rgba(255,255,255,0.1); }
+        .empty-state .icon { font-size: 4rem; margin-bottom: 1rem; }
+        .empty-state h3 { margin-bottom: 0.5rem; font-size: 1.4rem; }
+        .empty-state p { color: var(--gray-500); margin-bottom: 1.5rem; }
+
+        .toast {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--dark); color: white;
+            padding: 1rem 1.5rem; border-radius: var(--radius-md);
+            z-index: 9999; box-shadow: var(--shadow-xl);
+            display: flex; align-items: center; gap: 0.75rem;
+            font-weight: 500;
+            animation: toastIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            border-left: 4px solid var(--secondary);
+        }
+        .toast.error { border-left-color: #EF4444; }
+        @keyframes toastIn {
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 900px) {
+            .listings-layout { grid-template-columns: 1fr; }
+            .filter-sidebar { position: static; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-orb orb-1"></div>
+    <div class="bg-orb orb-2"></div>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="index.html" class="logo">
+                <span class="logo-icon"><i class="fas fa-home"></i></span>
+                Novara
+            </a>
+            <div class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="listings.html" class="active">Explore</a>
+                <a href="map-view.html">Map</a>
+                <a href="messages.html" id="messagesLink" style="display:none;"><i class="fas fa-message"></i> Messages</a>
+                <a href="my-properties.html" id="ownerLink" style="display:none;"><i class="fas fa-building"></i> My Properties</a>
+                <a href="favourites.html"><i class="fas fa-heart"></i> Favourites</a>
+            </div>
+            <div class="nav-actions">
+                <button class="dark-mode-toggle" onclick="toggleDarkMode()" id="darkModeBtn"><i class="fas fa-moon"></i></button>
+                <div id="authButtons" style="display:flex;gap:0.5rem;align-items:center;"></div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <h1>Explore Listings</h1>
+        <p>Browse all verified student accommodations across Oman.</p>
+    </div>
+
+    <div class="listings-layout">
+        <aside class="filter-sidebar">
+            <h3><i class="fas fa-sliders"></i> Filters</h3>
+
+            <div class="filter-group">
+                <label class="filter-label">Search</label>
+                <input type="text" class="filter-input" id="searchInput" placeholder="Property or location...">
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Max Price (OMR)</label>
+                <input type="range" id="priceFilter" min="200" max="700" step="25" value="700">
+                <div class="price-display">
+                    <span>OMR 200</span>
+                    <span id="priceValue">OMR 700</span>
+                </div>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Location</label>
+                <select class="filter-select" id="locationFilter">
+                    <option value="all">All areas</option>
+                    <option value="SQU">Near SQU</option>
+                    <option value="MEC">Near MEC</option>
+                    <option value="Center">City Center</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label class="filter-label">Property Type</label>
+                <div class="type-chips" id="typeChips">
+                    <button class="type-chip active" data-type="all">All</button>
+                    <button class="type-chip" data-type="studio">Studio</button>
+                    <button class="type-chip" data-type="apartment">Apartment</button>
+                    <button class="type-chip" data-type="room">Room</button>
+                </div>
+            </div>
+
+            <button class="reset-btn" onclick="resetFilters()"><i class="fas fa-rotate-left"></i> Reset Filters</button>
+        </aside>
+
+        <div class="listings-content">
+            <div class="listings-toolbar">
+                <div class="results-count">Showing <span id="resultsCount">0</span> properties</div>
+                <div class="sort-wrap">
+                    <label style="font-size:0.88rem;color:var(--gray-500);">Sort by:</label>
+                    <select class="filter-select" id="sortBy" style="width:auto;padding:0.5rem 1rem;">
+                        <option value="featured">Featured</option>
+                        <option value="price-asc">Price: Low to High</option>
+                        <option value="price-desc">Price: High to Low</option>
+                        <option value="rating">Top Rated</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="properties-grid" id="propertiesGrid"></div>
+        </div>
+    </div>
+
+    <script src="api-client.js"></script>
+    <script>
+        const baseProperties = [
+            { id: 1, name: "Cozy Studio Near Campus", price: 450, location: "SQU", type: "studio", rating: 4.8, image: "🏠", badge: "Popular" },
+            { id: 2, name: "Modern Shared Apartment", price: 350, location: "Center", type: "apartment", rating: 4.5, image: "🏢", badge: "New" },
+            { id: 3, name: "Luxury Ensuite Room", price: 550, location: "SQU", type: "room", rating: 4.9, image: "👑", badge: "Premium" },
+            { id: 4, name: "Premium Studio Near MEC", price: 420, location: "MEC", type: "studio", rating: 4.7, image: "✨", badge: "Featured" },
+            { id: 5, name: "Budget Shared Room", price: 250, location: "SQU", type: "room", rating: 4.2, image: "🏡", badge: "Best Value" },
+            { id: 6, name: "Spacious Family Apartment", price: 600, location: "MEC", type: "apartment", rating: 4.6, image: "🏘️", badge: "New" }
+        ];
+
+        let properties = [...baseProperties];
+
+        async function loadPropertiesFromDb() {
+            try {
+                const data = await NovaraAPI.getProperties();
+                const fromDb = data.properties.map((p) => ({
+                    id: p.id,
+                    name: p.title,
+                    price: p.price,
+                    location: p.location,
+                    type: p.type || 'apartment',
+                    rating: p.rating || 4.5,
+                    image: '🏠',
+                    photos: p.images || [],
+                    badge: 'Listed',
+                    isOwner: true
+                }));
+                const ids = new Set(fromDb.map((p) => p.id));
+                properties = [...fromDb, ...baseProperties.filter((b) => !ids.has(b.id))];
+            } catch (e) {
+                console.warn('API listings:', e.message);
+                properties = [...baseProperties];
+            }
+            renderListings();
+        }
+
+        let currentUser = localStorage.getItem('currentUser');
+        let activeType = 'all';
+        let favouriteIds = [];
+
+        function getFavouritesKey() {
+            if (!currentUser) return null;
+            const user = JSON.parse(currentUser);
+            return `favourites_${user.name}`;
+        }
+
+        function loadFavourites() {
+            if (!currentUser) return [];
+            const fav = localStorage.getItem(getFavouritesKey());
+            return fav ? JSON.parse(fav) : [];
+        }
+
+        function saveFavourites(favs) {
+            const key = getFavouritesKey();
+            if (key) localStorage.setItem(key, JSON.stringify(favs));
+        }
+
+        async function syncFavourites() {
+            if (NovaraAPI.getToken()) {
+                try {
+                    const data = await NovaraAPI.getFavourites();
+                    favouriteIds = data.favourites.map(Number);
+                    return;
+                } catch { /* fallback */ }
+            }
+            favouriteIds = loadFavourites().map(Number);
+        }
+
+        function isFavourited(id) { return favouriteIds.includes(Number(id)); }
+
+        async function toggleFavourite(event, id) {
+            event.stopPropagation();
+            if (!currentUser) {
+                showToast('Please login to save favourites', 'error');
+                setTimeout(() => window.location.href = 'login.html', 1200);
+                return;
+            }
+            id = Number(id);
+            const isNow = !favouriteIds.includes(id);
+            const btn = event.currentTarget;
+            const icon = btn.querySelector('i');
+            try {
+                if (NovaraAPI.getToken()) {
+                    if (isNow) await NovaraAPI.addFavourite(id);
+                    else await NovaraAPI.removeFavourite(id);
+                } else {
+                    let favs = loadFavourites().map(Number);
+                    if (isNow) favs.push(id);
+                    else favs = favs.filter((f) => f !== id);
+                    saveFavourites(favs);
+                }
+            } catch (e) {
+                showToast(e.message, 'error');
+                return;
+            }
+            if (isNow) favouriteIds.push(id);
+            else favouriteIds = favouriteIds.filter((f) => f !== id);
+            btn.classList.toggle('active', isNow);
+            icon.className = (isNow ? 'fas' : 'far') + ' fa-heart';
+            showToast(isNow ? 'Added to favourites' : 'Removed from favourites');
+        }
+
+        function showToast(msg, type = 'success') {
+            const t = document.createElement('div');
+            t.className = 'toast ' + (type === 'error' ? 'error' : '');
+            t.innerHTML = `<i class="fas fa-${type === 'error' ? 'circle-exclamation' : 'circle-check'}"></i> ${msg}`;
+            document.body.appendChild(t);
+            setTimeout(() => {
+                t.style.animation = 'toastIn 0.3s reverse';
+                setTimeout(() => t.remove(), 300);
+            }, 2500);
+        }
+
+        function viewDetails(id) {
+            window.location.href = `listing-details.html?id=${id}`;
+        }
+
+        function renderListings() {
+            const term = document.getElementById('searchInput').value.toLowerCase();
+            const priceMax = parseInt(document.getElementById('priceFilter').value);
+            const location = document.getElementById('locationFilter').value;
+            const sort = document.getElementById('sortBy').value;
+            document.getElementById('priceValue').innerText = `OMR ${priceMax}`;
+
+            let filtered = properties.filter(p =>
+                p.price <= priceMax &&
+                (location === 'all' || p.location === location) &&
+                (activeType === 'all' || p.type === activeType) &&
+                (!term || p.name.toLowerCase().includes(term) || p.location.toLowerCase().includes(term))
+            );
+
+            if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+            else if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+            else if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+
+            document.getElementById('resultsCount').textContent = filtered.length;
+            const grid = document.getElementById('propertiesGrid');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state">
+                        <div class="icon">🔍</div>
+                        <h3>No properties found</h3>
+                        <p>Try adjusting your filters to see more results.</p>
+                        <button class="btn btn-primary" onclick="resetFilters()"><i class="fas fa-rotate-left"></i> Reset Filters</button>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map((p, i) => `
+                <div class="property-card" style="animation-delay:${i * 60}ms;" onclick="viewDetails(${p.id})">
+                    <div class="property-image" style="${p.photos && p.photos[0] ? `background:url('${p.photos[0]}') center/cover;font-size:0;` : ''}">
+                        <span class="property-badge">${p.badge}</span>
+                        <button class="favourite-btn-card ${isFavourited(p.id) ? 'active' : ''}" onclick="toggleFavourite(event, ${p.id})">
+                            <i class="${isFavourited(p.id) ? 'fas' : 'far'} fa-heart"></i>
+                        </button>
+                        ${p.photos && p.photos[0] ? '' : p.image}
+                    </div>
+                    <div class="property-info">
+                        <div class="property-title">${p.name}</div>
+                        <div class="property-location"><i class="fas fa-location-dot"></i> ${p.location}</div>
+                        <div class="property-meta">
+                            <div class="property-price">OMR ${p.price}<span>/mo</span></div>
+                            <div class="property-rating"><i class="fas fa-star"></i> ${p.rating}</div>
+                        </div>
+                        <button class="view-details-btn" onclick="event.stopPropagation();viewDetails(${p.id})">
+                            View Details <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function resetFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('priceFilter').value = 700;
+            document.getElementById('locationFilter').value = 'all';
+            document.getElementById('sortBy').value = 'featured';
+            document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+            document.querySelector('.type-chip[data-type="all"]').classList.add('active');
+            activeType = 'all';
+            renderListings();
+        }
+
+        function updateAuthButtons() {
+            const c = document.getElementById('authButtons');
+            const messagesLink = document.getElementById('messagesLink');
+            const ownerLink = document.getElementById('ownerLink');
+            if (currentUser) {
+                const u = JSON.parse(currentUser);
+                c.innerHTML = `
+                    <a href="account.html" class="user-chip" title="My Account">
+                        <span class="avatar">${(u.name || 'U').charAt(0).toUpperCase()}</span>
+                        ${u.name}
+                    </a>
+                    <button class="btn btn-outline" onclick="logout()" title="Logout"><i class="fas fa-right-from-bracket"></i></button>
+                `;
+                if (messagesLink) messagesLink.style.display = 'inline-block';
+                if ((u.role === 'owner' || u.role === 'landlord' || u.role === 'admin') && ownerLink) ownerLink.style.display = 'inline-block';
+            } else {
+                c.innerHTML = `
+                    <a href="login.html" class="btn btn-outline">Login</a>
+                    <a href="register.html" class="btn btn-primary">Sign Up</a>
+                `;
+            }
+        }
+
+        function logout() {
+            if (typeof NovaraAPI !== 'undefined') NovaraAPI.clearSession();
+            else localStorage.removeItem('currentUser');
+            currentUser = null;
+            updateAuthButtons();
+            renderListings();
+            showToast('Logged out');
+        }
+
+        function toggleDarkMode() {
+            document.body.classList.toggle('dark');
+            const isDark = document.body.classList.contains('dark');
+            localStorage.setItem('darkMode', isDark);
+            document.getElementById('darkModeBtn').innerHTML = isDark
+                ? '<i class="fas fa-sun"></i>'
+                : '<i class="fas fa-moon"></i>';
+        }
+
+        document.querySelectorAll('.type-chip').forEach(chip => {
+            chip.addEventListener('click', () => {
+                document.querySelectorAll('.type-chip').forEach(c => c.classList.remove('active'));
+                chip.classList.add('active');
+                activeType = chip.dataset.type;
+                renderListings();
+            });
+        });
+
+        document.getElementById('searchInput').addEventListener('input', renderListings);
+        document.getElementById('priceFilter').addEventListener('input', renderListings);
+        document.getElementById('locationFilter').addEventListener('change', renderListings);
+        document.getElementById('sortBy').addEventListener('change', renderListings);
+
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark');
+            document.getElementById('darkModeBtn').innerHTML = '<i class="fas fa-sun"></i>';
+        }
+
+        updateAuthButtons();
+        syncFavourites().then(loadPropertiesFromDb);
+    </script>
+</body>
+</html>

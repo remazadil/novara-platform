@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Account — Novara</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--page-bg, #F8FAFC);
+            color: var(--text, #0F172A);
+            min-height: 100vh;
+        }
+        .navbar {
+            background: var(--nav-bg, #fff);
+            border-bottom: 1px solid var(--nav-border, #E2E8F0);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .navbar a { color: var(--text); text-decoration: none; font-weight: 600; }
+        .page { max-width: 720px; margin: 2rem auto; padding: 0 1.5rem 3rem; }
+        .page h1 { font-size: 1.75rem; margin-bottom: 0.25rem; }
+        .subtitle { color: var(--muted); margin-bottom: 1.5rem; }
+        .profile-banner {
+            background: var(--banner-bg);
+            color: var(--banner-text, #fff);
+            border-radius: var(--radius, 16px);
+            padding: 2rem;
+            margin-bottom: 1.25rem;
+            position: relative;
+            overflow: hidden;
+        }
+        .profile-banner::after {
+            content: '';
+            position: absolute;
+            top: -40%; right: -15%;
+            width: 220px; height: 220px;
+            background: var(--banner-glow, rgba(255,255,255,0.12));
+            border-radius: 50%;
+        }
+        .banner-inner { position: relative; z-index: 1; display: flex; align-items: flex-start; gap: 1.25rem; }
+        .role-avatar {
+            width: 64px; height: 64px;
+            border-radius: 16px;
+            background: var(--avatar-bg, rgba(255,255,255,0.2));
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.75rem;
+            flex-shrink: 0;
+        }
+        .profile-banner h2 { font-size: 1.65rem; font-weight: 800; margin-bottom: 0.35rem; }
+        .profile-banner p { opacity: 0.92; font-size: 0.95rem; }
+        .role-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            margin-top: 0.65rem;
+            padding: 0.3rem 0.75rem;
+            border-radius: 100px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: var(--pill-bg);
+        }
+        .info-card {
+            background: var(--card-bg, #fff);
+            border: 1px solid var(--card-border, #E2E8F0);
+            border-radius: var(--radius, 16px);
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+            margin-bottom: 1.25rem;
+        }
+        .info-card h3 {
+            font-size: 1rem;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: var(--accent);
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.65rem 0;
+            border-bottom: 1px solid var(--row-border, #F1F5F9);
+            font-size: 0.92rem;
+        }
+        .info-row:last-of-type { border-bottom: none; }
+        .info-row span:first-child { color: var(--muted); font-weight: 500; }
+        .info-row span:last-child { font-weight: 600; text-align: right; }
+        .quick-link {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.85rem 1rem;
+            background: var(--quick-bg);
+            border-radius: 12px;
+            text-decoration: none;
+            color: var(--text);
+            font-weight: 600;
+            margin-top: 0.75rem;
+            transition: transform 0.2s;
+        }
+        .quick-link:hover { transform: translateX(4px); }
+        .quick-link i { color: var(--accent); width: 20px; }
+        .btn {
+            margin-top: 1.25rem;
+            padding: 0.6rem 1.25rem;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            text-decoration: none;
+        }
+        .btn-primary { background: var(--btn-bg); color: var(--btn-text, #fff); }
+        .btn-outline {
+            background: transparent;
+            border: 1.5px solid var(--card-border);
+            color: var(--text);
+            margin-left: 0.5rem;
+        }
+        .booking-item {
+            background: var(--booking-bg);
+            border: 1px solid var(--booking-border);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 0.75rem;
+            font-size: 0.88rem;
+        }
+        .booking-status {
+            display: inline-block;
+            padding: 0.15rem 0.55rem;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: capitalize;
+        }
+        .booking-status.pending { background: #FEF3C7; color: #B45309; }
+        .booking-status.confirmed { background: #D1FAE5; color: #047857; }
+        .booking-status.rejected { background: #FEE2E2; color: #B91C1C; }
+        .booking-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+        .booking-actions .btn {
+            padding: 0.45rem 0.9rem;
+            font-size: 0.82rem;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        .btn-accept { background: #059669; color: #fff; }
+        .btn-reject { background: #fff; color: #B91C1C; border: 1.5px solid #FECACA !important; }
+        .rpm-banner {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            padding: 1rem;
+            border-radius: 12px;
+            background: var(--rpm-bg);
+            border: 1px dashed var(--rpm-border);
+            margin-bottom: 1rem;
+            font-size: 0.88rem;
+        }
+        .rpm-banner a { color: var(--accent); font-weight: 700; text-decoration: none; }
+        .access-denied { text-align: center; padding: 4rem 1rem; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="index.html"><i class="fas fa-arrow-left"></i> Novara</a>
+        <a href="listings.html">Browse</a>
+    </nav>
+    <main class="page" id="accountRoot"><p>Loading…</p></main>
+
+    <script src="api-client.js"></script>
+    <script>
+        const ROLE_THEMES = {
+            student: {
+                pageBg: '#F0FDFA',
+                navBg: '#fff',
+                text: '#0F172A',
+                muted: '#6B7280',
+                accent: '#0D9488',
+                bannerBg: 'linear-gradient(135deg, #0D9488 0%, #0F766E 100%)',
+                bannerGlow: 'rgba(255,255,255,0.2)',
+                avatarBg: 'rgba(255,255,255,0.25)',
+                pillBg: 'rgba(255,255,255,0.2)',
+                btnBg: '#0D9488',
+                cardBorder: '#CCFBF1',
+                quickBg: '#F0FDFA',
+                bookingBg: '#F0FDFA',
+                bookingBorder: '#99F6E4',
+                rpmBg: '#ECFDF5',
+                rpmBorder: '#5EEAD4',
+                icon: 'fa-graduation-cap',
+                title: 'My Account',
+                subtitle: 'Student profile — find and book housing',
+                roleLabel: 'Student',
+                extraRows: (u) => [['Student ID', u.studentId || '—']],
+                quickLinks: [
+                    { href: 'listings.html', icon: 'fa-search', label: 'Browse listings' },
+                    { href: 'favourites.html', icon: 'fa-heart', label: 'My favourites' }
+                ],
+                showBookings: true
+            },
+            owner: {
+                pageBg: '#FBF8F0',
+                navBg: '#FFFBEB',
+                text: '#422006',
+                muted: '#78716C',
+                accent: '#A8843A',
+                bannerBg: 'linear-gradient(135deg, #C9A961 0%, #A8843A 50%, #8B6914 100%)',
+                pillBg: 'rgba(255,255,255,0.25)',
+                btnBg: '#A8843A',
+                cardBorder: '#F5E6D3',
+                quickBg: '#FEF3C7',
+                bookingBg: '#FFFBEB',
+                bookingBorder: '#FCD34D',
+                rpmBg: '#FEF9C3',
+                rpmBorder: '#EAB308',
+                icon: 'fa-building',
+                title: 'Owner Dashboard',
+                subtitle: 'Manage your properties and bookings',
+                roleLabel: 'Property Owner',
+                extraRows: () => [['Listings', 'My Properties page']],
+                quickLinks: [
+                    { href: 'my-properties.html', icon: 'fa-building', label: 'My Properties' },
+                    { href: 'messages.html', icon: 'fa-message', label: 'Messages' }
+                ],
+                showBookings: false
+            },
+            landlord: {
+                pageBg: '#FBF8F0',
+                navBg: '#FFFBEB',
+                text: '#422006',
+                muted: '#78716C',
+                accent: '#A8843A',
+                bannerBg: 'linear-gradient(135deg, #D4AF37 0%, #B8860B 100%)',
+                pillBg: 'rgba(255,255,255,0.25)',
+                btnBg: '#B8860B',
+                cardBorder: '#F5E6D3',
+                quickBg: '#FEF3C7',
+                bookingBg: '#FFFBEB',
+                bookingBorder: '#FCD34D',
+                rpmBg: '#FEF9C3',
+                rpmBorder: '#EAB308',
+                icon: 'fa-key',
+                title: 'Landlord Account',
+                subtitle: 'Your rental portfolio on Novara',
+                roleLabel: 'Landlord',
+                extraRows: () => [],
+                quickLinks: [
+                    { href: 'my-properties.html', icon: 'fa-building', label: 'My Properties' }
+                ],
+                showBookings: false
+            },
+            admin: {
+                pageBg: '#F1F5F9',
+                navBg: '#0F172A',
+                navBorder: '#334155',
+                text: '#0F172A',
+                muted: '#64748B',
+                accent: '#6366F1',
+                bannerBg: 'linear-gradient(135deg, #0F172A 0%, #334155 60%, #4F46E5 100%)',
+                pillBg: 'rgba(99, 102, 241, 0.35)',
+                btnBg: '#4F46E5',
+                cardBorder: '#CBD5E1',
+                quickBg: '#EEF2FF',
+                bookingBg: '#E0E7FF',
+                bookingBorder: '#A5B4FC',
+                rpmBg: '#EEF2FF',
+                rpmBorder: '#818CF8',
+                icon: 'fa-shield-halved',
+                title: 'Admin Account',
+                subtitle: 'Platform administration',
+                roleLabel: 'Administrator',
+                extraRows: () => [['Access', 'Full system']],
+                quickLinks: [
+                    { href: 'admin-dashboard.html', icon: 'fa-chart-line', label: 'Admin Dashboard' },
+                    { href: 'admin-system.html', icon: 'fa-gears', label: 'System Settings' }
+                ],
+                showBookings: false
+            },
+            service: {
+                pageBg: '#FAF5FF',
+                navBg: '#fff',
+                text: '#3B0764',
+                muted: '#7C3AED',
+                accent: '#7C3AED',
+                bannerBg: 'linear-gradient(135deg, #7C3AED 0%, #5B21B6 100%)',
+                pillBg: 'rgba(255,255,255,0.2)',
+                btnBg: '#7C3AED',
+                cardBorder: '#E9D5FF',
+                quickBg: '#F3E8FF',
+                bookingBg: '#FAF5FF',
+                bookingBorder: '#C4B5FD',
+                rpmBg: '#F3E8FF',
+                rpmBorder: '#A78BFA',
+                icon: 'fa-briefcase',
+                title: 'Service Provider',
+                subtitle: 'Your services on Novara',
+                roleLabel: 'Service Provider',
+                extraRows: () => [],
+                quickLinks: [
+                    { href: 'messages.html', icon: 'fa-message', label: 'Client messages' }
+                ],
+                showBookings: false
+            }
+        };
+
+        function applyTheme(theme) {
+            const r = document.documentElement;
+            r.style.setProperty('--page-bg', theme.pageBg);
+            r.style.setProperty('--nav-bg', theme.navBg || '#fff');
+            r.style.setProperty('--nav-border', theme.navBorder || '#E2E8F0');
+            r.style.setProperty('--text', theme.text);
+            r.style.setProperty('--muted', theme.muted);
+            r.style.setProperty('--accent', theme.accent);
+            r.style.setProperty('--banner-bg', theme.bannerBg);
+            r.style.setProperty('--banner-glow', theme.bannerGlow || 'rgba(255,255,255,0.15)');
+            r.style.setProperty('--avatar-bg', theme.avatarBg || 'rgba(255,255,255,0.2)');
+            r.style.setProperty('--pill-bg', theme.pillBg);
+            r.style.setProperty('--btn-bg', theme.btnBg);
+            r.style.setProperty('--card-border', theme.cardBorder);
+            r.style.setProperty('--quick-bg', theme.quickBg);
+            r.style.setProperty('--booking-bg', theme.bookingBg);
+            r.style.setProperty('--booking-border', theme.bookingBorder);
+            r.style.setProperty('--rpm-bg', theme.rpmBg);
+            r.style.setProperty('--rpm-border', theme.rpmBorder);
+            document.body.style.background = theme.pageBg;
+            document.body.style.color = theme.text;
+            if (theme.navBg === '#0F172A') {
+                document.querySelector('.navbar').style.color = '#E2E8F0';
+                document.querySelectorAll('.navbar a').forEach((a) => { a.style.color = '#E2E8F0'; });
+            }
+        }
+
+        function escapeHtml(text) {
+            const d = document.createElement('div');
+            d.textContent = text || '';
+            return d.innerHTML;
+        }
+
+        function bookingStatusLabel(status) {
+            const map = {
+                pending: 'قيد الانتظار',
+                confirmed: 'مقبول',
+                rejected: 'مرفوض'
+            };
+            return map[status] || status;
+        }
+
+        function bookingActionsHtml(booking) {
+            if (booking.status !== 'pending') return '';
+            return `
+                <div class="booking-actions">
+                    <button type="button" class="btn btn-accept" onclick="handleBookingStatus(${booking.id}, 'confirmed')">
+                        <i class="fas fa-check"></i> قبول
+                    </button>
+                    <button type="button" class="btn btn-reject" onclick="handleBookingStatus(${booking.id}, 'rejected')">
+                        <i class="fas fa-xmark"></i> رفض
+                    </button>
+                </div>`;
+        }
+
+        async function handleBookingStatus(bookingId, status) {
+            if (!NovaraAPI.getToken()) {
+                alert('سجّل دخول أولاً');
+                return;
+            }
+            const msg = status === 'confirmed' ? 'قبول هذا الحجز؟' : 'رفض هذا الحجز؟';
+            if (!confirm(msg)) return;
+            try {
+                const res = await NovaraAPI.updateBookingStatus(bookingId, status);
+                alert(res.messageAr || res.message);
+                await renderAccount();
+            } catch (e) {
+                alert(e.message);
+            }
+        }
+
+        async function renderAccount() {
+            const root = document.getElementById('accountRoot');
+            const stored = NovaraAPI.getStoredUser();
+
+            if (!stored) {
+                root.innerHTML = `
+                    <div class="access-denied">
+                        <h2>Login Required</h2>
+                        <p style="margin:1rem 0;color:#6B7280;">Sign in to view your account card.</p>
+                        <a href="login.html" class="btn btn-primary" style="background:#0D9488;">Login</a>
+                    </div>`;
+                return;
+            }
+
+            let user = stored;
+            let sessionNote = '';
+            if (NovaraAPI.getToken()) {
+                try {
+                    const data = await NovaraAPI.me();
+                    user = data.user;
+                    NovaraAPI.saveSession(NovaraAPI.getToken(), user);
+                } catch (e) {
+                    sessionNote = '<p style="color:#B45309;font-size:0.88rem;margin-bottom:1rem;">Session expired — <a href="login.html">login again</a> for bookings &amp; comments.</p>';
+                }
+            } else {
+                sessionNote = '<p style="color:#B45309;font-size:0.88rem;margin-bottom:1rem;">Profile from your session — <a href="login.html">login again</a> to sync with database.</p>';
+            }
+
+            const roleKey = ROLE_THEMES[user.role] ? user.role : 'student';
+            const theme = ROLE_THEMES[roleKey] || ROLE_THEMES.student;
+            applyTheme(theme);
+
+            const extraRows = (theme.extraRows(user) || [])
+                .map(([k, v]) => `<div class="info-row"><span>${k}</span><span>${v}</span></div>`)
+                .join('');
+
+            const quickLinks = (theme.quickLinks || [])
+                .map((l) => `<a href="${l.href}" class="quick-link"><i class="fas ${l.icon}"></i> ${l.label}</a>`)
+                .join('');
+
+            let bookingsBlock = '';
+            if (theme.showBookings) {
+                let bookingsHtml = '<p style="color:var(--muted);font-size:0.9rem;">No bookings yet.</p>';
+                try {
+                    const { bookings } = await NovaraAPI.myBookings();
+                    if (bookings.length) {
+                        bookingsHtml = bookings.map((b) => `
+                            <div class="booking-item">
+                                <strong>${escapeHtml(b.property_title)}</strong> — OMR ${b.property_price}/mo<br>
+                                Move-in: ${b.move_in_date || 'TBD'} · ${b.duration_months} mo
+                                · <span class="booking-status ${b.status}">${bookingStatusLabel(b.status)}</span>
+                            </div>`).join('');
+                    }
+                } catch { /* ignore */ }
+                bookingsBlock = `
+                    <div class="info-card">
+                        <div class="rpm-banner">
+                            <span><i class="fas fa-plug"></i> ربط RPM Pro — قيد التجهيز</span>
+                            <a href="rpm-connect.html">صفحة الربط ←</a>
+                        </div>
+                        <h3><i class="fas fa-calendar-check"></i> Online Bookings</h3>
+                        ${bookingsHtml}
+                    </div>`;
+            } else if (user.role === 'owner' || user.role === 'landlord' || user.role === 'admin') {
+                let incomingHtml = '<p style="color:var(--muted);font-size:0.9rem;">لا توجد حجوزات واردة بعد.</p>';
+                if (NovaraAPI.getToken()) {
+                    try {
+                        const { bookings } = await NovaraAPI.incomingBookings();
+                        if (bookings.length) {
+                            incomingHtml = bookings.map((b) => `
+                                <div class="booking-item">
+                                    <strong>${escapeHtml(b.property_title)}</strong> — OMR ${b.property_price}/mo
+                                    <div style="margin:0.35rem 0;color:var(--muted);font-size:0.85rem;">
+                                        <i class="fas fa-location-dot"></i> ${escapeHtml(b.property_location || '')}
+                                    </div>
+                                    <div style="margin-bottom:0.35rem;">
+                                        <i class="fas fa-user"></i>
+                                        <strong>المستأجر:</strong> ${escapeHtml(b.tenant_name)}
+                                        <span style="color:var(--muted);"> · ${escapeHtml(b.tenant_email)}</span>
+                                    </div>
+                                    <div>
+                                        Move-in: ${b.move_in_date || 'TBD'} · ${b.duration_months} شهر
+                                        · <span class="booking-status ${b.status}">${bookingStatusLabel(b.status)}</span>
+                                    </div>
+                                    ${b.notes ? `<div style="margin-top:0.35rem;font-size:0.85rem;color:var(--muted);">ملاحظات: ${escapeHtml(b.notes)}</div>` : ''}
+                                    <div style="margin-top:0.35rem;font-size:0.8rem;color:var(--muted);">${new Date(b.created_at).toLocaleString()}</div>
+                                    ${bookingActionsHtml(b)}
+                                </div>
+                            `).join('');
+                        }
+                    } catch (e) {
+                        incomingHtml = `<p style="color:#B45309;font-size:0.9rem;">${escapeHtml(e.message)} — <a href="login.html">سجّل دخول</a> مع تشغيل السيرفر.</p>`;
+                    }
+                } else {
+                    incomingHtml = '<p style="color:#B45309;font-size:0.9rem;">سجّل دخول مع تشغيل السيرفر لعرض حجوزات المستأجرين.</p>';
+                }
+                bookingsBlock = `
+                    <div class="info-card">
+                        <div class="rpm-banner">
+                            <span><i class="fas fa-plug"></i> ربط RPM Pro — قيد التجهيز</span>
+                            <a href="rpm-connect.html">تفاصيل الربط</a>
+                        </div>
+                        <h3><i class="fas fa-inbox"></i> الحجوزات الواردة (${user.role === 'admin' ? 'كل المنصة' : 'عقاراتك'})</h3>
+                        ${incomingHtml}
+                    </div>`;
+            }
+
+            root.innerHTML = `
+                <h1>${theme.title}</h1>
+                <p class="subtitle">${theme.subtitle}</p>
+                ${sessionNote}
+
+                <div class="profile-banner">
+                    <div class="banner-inner">
+                        <div class="role-avatar"><i class="fas ${theme.icon}"></i></div>
+                        <div>
+                            <h2>${user.name}</h2>
+                            <p>${user.email}</p>
+                            <span class="role-pill"><i class="fas ${theme.icon}"></i> ${theme.roleLabel}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-card">
+                    <h3><i class="fas fa-user"></i> Personal Info</h3>
+                    <div class="info-row"><span>Full Name</span><span>${user.name}</span></div>
+                    <div class="info-row"><span>Email</span><span>${user.email}</span></div>
+                    ${extraRows}
+                    <div class="info-row"><span>Role</span><span>${theme.roleLabel}</span></div>
+                    ${quickLinks}
+                    <button class="btn btn-primary" onclick="logout()"><i class="fas fa-right-from-bracket"></i> Log Out</button>
+                </div>
+                ${bookingsBlock}
+            `;
+        }
+
+        function logout() {
+            NovaraAPI.clearSession();
+            window.location.href = 'login.html';
+        }
+
+        renderAccount();
+    </script>
+</body>
+</html>

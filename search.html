@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Listings - Novara</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="container">
+            <a href="/" class="logo">🏠 Novara</a>
+            <div class="nav-links">
+                <a href="/">Home</a>
+                <a href="/search.html" class="active">Search</a>
+                <a href="/favourites.html">Favourites</a>
+                <div id="authButtons"></div>
+            </div>
+        </div>
+    </nav>
+
+    <main>
+        <div class="container">
+            <div class="search-header">
+                <h1>Find Your Perfect Home</h1>
+                <p>Browse through hundreds of verified student accommodations</p>
+            </div>
+
+            <div class="search-layout">
+                <!-- Sidebar Filters -->
+                <aside class="filters-sidebar">
+                    <h3>Filters</h3>
+                    <div class="filter-group">
+                        <label>📍 Location</label>
+                        <input type="text" id="filterLocation" placeholder="Enter area or university">
+                    </div>
+                    <div class="filter-group">
+                        <label>💰 Max Price (per month)</label>
+                        <input type="range" id="filterPrice" min="0" max="1000" value="500">
+                        <span id="priceValue">£500</span>
+                    </div>
+                    <div class="filter-group">
+                        <label>⭐ Minimum Rating</label>
+                        <select id="filterRating">
+                            <option value="0">Any</option>
+                            <option value="4">4+ Stars</option>
+                            <option value="4.5">4.5+ Stars</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>🛏️ Property Type</label>
+                        <select id="filterType">
+                            <option value="all">All</option>
+                            <option value="studio">Studio</option>
+                            <option value="apartment">Shared Apartment</option>
+                            <option value="ensuite">Ensuite Room</option>
+                        </select>
+                    </div>
+                    <button onclick="applyFilters()" class="btn btn-primary btn-full">Apply Filters</button>
+                    <button onclick="clearFilters()" class="btn btn-secondary btn-full" style="margin-top: 10px;">Clear All</button>
+                </aside>
+                <!-- Example property card - modify your existing ones -->
+<!-- Property 1: Near SQU -->
+<div class="property-card">
+    <h3>Modern Studio Near SQU</h3>
+    <p>OMR 350/month</p>
+    <p>📍 Al Khoudh, Near SQU Main Gate</p>
+    <button onclick="window.location.href='listing-details.html?id=SQU'">View Details & Map</button>
+</div>
+
+<!-- Property 2: Near Middle East College (MEC) -->
+<div class="property-card">
+    <h3>Student Apartment Near MEC</h3>
+    <p>OMR 300/month</p>
+    <p>📍 Knowledge Oasis Muscat (KOM)</p>
+    <button onclick="window.location.href='listing-details.html?id=MEC'">View Details & Map</button>
+</div>
+
+                <!-- Results -->
+                <div class="results-area">
+                    <div class="results-header">
+                        <span id="resultCount">0</span> properties found
+                        <select id="sortBy" onchange="sortListings()">
+                            <option value="priceLow">Price: Low to High</option>
+                            <option value="priceHigh">Price: High to Low</option>
+                            <option value="rating">Highest Rated</option>
+                        </select>
+                    </div>
+                    <div id="searchResults" class="listings-grid"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 Novara - Safe & Secure Student Housing Platform</p>
+        </div>
+    </footer>
+
+    <script src="/js/app.js"></script>
+</body>
+</html>
+

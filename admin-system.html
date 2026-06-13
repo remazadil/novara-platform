@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novara - Admin System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f0f2f5;
+        }
+
+        /* Login Page Styles */
+        .login-page {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .login-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 450px;
+            padding: 2.5rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 2rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #4a5568;
+        }
+
+        input {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+        }
+
+        button {
+            width: 100%;
+            padding: 0.75rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .demo-credentials {
+            margin-top: 2rem;
+            padding: 1rem;
+            background: #f7fafc;
+            border-radius: 10px;
+            font-size: 0.85rem;
+        }
+
+        .demo-credentials p {
+            margin: 0.25rem 0;
+            color: #4a5568;
+        }
+
+        .demo-credentials strong {
+            color: #667eea;
+        }
+
+        .error-message {
+            background: #fed7d7;
+            color: #742a2a;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .role-badge {
+            display: inline-block;
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        .role-student { background: #dbeafe; color: #1e40af; }
+        .role-admin { background: #dcfce7; color: #166534; }
+        .role-landlord { background: #fed7aa; color: #9a3412; }
+
+        /* Admin Dashboard Styles */
+        .dashboard-page {
+            display: none;
+        }
+
+        .top-bar {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .logo-admin {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .admin-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logout-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            width: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            padding: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4f46e5;
+        }
+
+        .stat-label {
+            color: #718096;
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 0 2rem 1.5rem 2rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+
+        .btn-primary {
+            background: #4f46e5;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 0.25rem 0.5rem;
+            font-size: 0.75rem;
+        }
+
+        .badge {
+            padding: 0.25rem 0.5rem;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .badge-student { background: #dbeafe; color: #1e40af; }
+        .badge-admin { background: #dcfce7; color: #166534; }
+        .badge-landlord { background: #fed7aa; color: #9a3412; }
+        .badge-active { background: #dcfce7; color: #166534; }
+
+        .search-bar {
+            margin-bottom: 1rem;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .close-modal {
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .alert {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem;
+            border-radius: 8px;
+            z-index: 1100;
+            animation: slideIn 0.3s ease;
+        }
+
+        .alert-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .alert-error {
+            background: #ef4444;
+            color: white;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+                padding: 1rem;
+            }
+            .card {
+                margin: 0 1rem 1rem 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- ==================== LOGIN PAGE ==================== -->
+<div id="loginPage" class="login-page">
+    <div class="login-container">
+        <div class="logo">🏠</div>
+        <h1>Novara</h1>
+        <p class="subtitle">Login to Admin Dashboard</p>
+
+        <div id="errorMessage" class="error-message"></div>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" id="email" placeholder="Enter your email" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="password" placeholder="Enter your password" required>
+            </div>
+            <button type="submit">Login →</button>
+        </form>
+
+        <div class="demo-credentials">
+            <p><strong>🔐 Demo Admin Account:</strong></p>
+            <p>👑 <strong>Admin:</strong> admin@Novara.com / admin123</p>
+            <p style="font-size: 0.75rem; margin-top: 0.5rem;">👇 Use this to access the admin dashboard 👆</p>
+        </div>
+    </div>
+</div>
+
+<!-- ==================== ADMIN DASHBOARD PAGE ==================== -->
+<div id="dashboardPage" class="dashboard-page">
+    <div class="top-bar">
+        <div class="logo-admin">🏠 Novara Admin</div>
+        <div class="admin-info">
+            <span id="adminName">Admin</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-number" id="totalUsers">0</div>
+            <div class="stat-label">Total Users</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="totalListings">0</div>
+            <div class="stat-label">Total Listings</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="totalReviews">0</div>
+            <div class="stat-label">Total Reviews</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="totalFavourites">0</div>
+            <div class="stat-label">Total Favourites</div>
+        </div>
+    </div>
+
+    <!-- Users Management -->
+    <div class="card">
+        <div class="card-header">
+            <h2>👥 User Management</h2>
+            <button class="btn btn-primary" onclick="openAddUserModal()">+ Add New User</button>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="userSearch" placeholder="Search users..." onkeyup="filterUsers()">
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Name</th><th>Email</th><th>Role</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="usersTable"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Listings Management -->
+    <div class="card">
+        <div class="card-header">
+            <h2>🏠 Property Listings</h2>
+            <button class="btn btn-primary" onclick="openAddListingModal()">+ Add Listing</button>
+        </div>
+        <div class="search-bar">
+            <input type="text" id="listingSearch" placeholder="Search listings..." onkeyup="filterListings()">
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr><th>ID</th><th>Title</th><th>Price</th><th>Location</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="listingsTable"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Add User Modal -->
+<div id="addUserModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New User</h3>
+            <span class="close-modal" onclick="closeModal('addUserModal')">&times;</span>
+        </div>
+        <form id="addUserForm">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" id="userName" required>
+            </div>
+            <div class="form-group">
+                <label>Email</label>
+                <input type="email" id="userEmail" required>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="userPassword" required>
+            </div>
+            <div class="form-group">
+                <label>Role</label>
+                <select id="userRole">
+                    <option value="student">Student</option>
+                    <option value="landlord">Landlord</option>
+                    <option value="admin">Admin</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add User</button>
+        </form>
+    </div>
+</div>
+
+<!-- Add Listing Modal -->
+<div id="addListingModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Add New Listing</h3>
+            <span class="close-modal" onclick="closeModal('addListingModal')">&times;</span>
+        </div>
+        <form id="addListingForm">
+            <div class="form-group">
+                <label>Title</label>
+                <input type="text" id="listingTitle" required>
+            </div>
+            <div class="form-group">
+                <label>Price (£/month)</label>
+                <input type="number" id="listingPrice" required>
+            </div>
+            <div class="form-group">
+                <label>Location</label>
+                <input type="text" id="listingLocation" required>
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="listingDescription" rows="3" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Listing</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Storage Keys
+    const STORAGE = {
+        USERS: 'Novara_users',
+        LISTINGS: 'Novara_listings',
+        REVIEWS: 'Novara_reviews',
+        FAVOURITES: 'Novara_favourites',
+        CURRENT_USER: 'Novara_current_user'
+    };
+
+    // ============= INITIALIZE DATA =============
+    function initializeData() {
+        if (!localStorage.getItem(STORAGE.USERS)) {
+            const users = [
+                { id: 1, name: 'John Student', email: 'student@test.com', password: '123456', role: 'student' },
+                { id: 2, name: 'Admin User', email: 'admin@Novara.com', password: 'admin123', role: 'admin' },
+                { id: 3, name: 'Sarah Landlord', email: 'landlord@test.com', password: '123456', role: 'landlord' }
+            ];
+            localStorage.setItem(STORAGE.USERS, JSON.stringify(users));
+        }
+
+        if (!localStorage.getItem(STORAGE.LISTINGS)) {
+            const listings = [
+                { id: 1, title: 'Cozy Studio Near Campus', price: 450, location: '5 min from University', description: 'Fully furnished studio.', status: 'active' },
+                { id: 2, title: 'Modern Shared Apartment', price: 350, location: 'City Center', description: 'Spacious 2-bedroom.', status: 'active' },
+                { id: 3, title: 'Luxury Ensuite Room', price: 550, location: 'Student Village', description: 'Private bathroom.', status: 'active' }
+            ];
+            localStorage.setItem(STORAGE.LISTINGS, JSON.stringify(listings));
+        }
+
+        if (!localStorage.getItem(STORAGE.REVIEWS)) {
+            localStorage.setItem(STORAGE.REVIEWS, JSON.stringify([]));
+        }
+
+        if (!localStorage.getItem(STORAGE.FAVOURITES)) {
+            localStorage.setItem(STORAGE.FAVOURITES, JSON.stringify({}));
+        }
+    }
+
+    // Helper functions
+    function getUsers() { return JSON.parse(localStorage.getItem(STORAGE.USERS)); }
+    function getListings() { return JSON.parse(localStorage.getItem(STORAGE.LISTINGS)); }
+    function getReviews() { return JSON.parse(localStorage.getItem(STORAGE.REVIEWS)); }
+    function getFavourites() { return JSON.parse(localStorage.getItem(STORAGE.FAVOURITES)); }
+
+    function saveUsers(data) { localStorage.setItem(STORAGE.USERS, JSON.stringify(data)); }
+    function saveListings(data) { localStorage.setItem(STORAGE.LISTINGS, JSON.stringify(data)); }
+
+    // Show alert
+    function showAlert(message, type) {
+        const alert = document.createElement('div');
+        alert.className = `alert alert-${type}`;
+        alert.textContent = message;
+        document.body.appendChild(alert);
+        setTimeout(() => alert.remove(), 3000);
+    }
+
+    // ============= LOGIN FUNCTION =============
+    function handleLogin(event) {
+        event.preventDefault();
+        
+        const email = document.getElementById('email').value;
+        const password = document.getElementById('password').value;
+        const errorDiv = document.getElementById('errorMessage');
+        
+        const users = getUsers();
+        const user = users.find(u => u.email === email && u.password === password);
+        
+        if (!user) {
+            errorDiv.textContent = '❌ Invalid email or password. Try: admin@Novara.com / admin123';
+            errorDiv.style.display = 'block';
+            return;
+        }
+        
+        if (user.role !== 'admin') {
+            errorDiv.textContent = '❌ Access denied. Admin only!';
+            errorDiv.style.display = 'block';
+            return;
+        }
+        
+        // Store current user
+        localStorage.setItem(STORAGE.CURRENT_USER, JSON.stringify({
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            role: user.role
+        }));
+        
+        // Show dashboard
+        showDashboard();
+    }
+
+    // ============= SHOW DASHBOARD =============
+    function showDashboard() {
+        document.getElementById('loginPage').style.display = 'none';
+        document.getElementById('dashboardPage').style.display = 'block';
+        
+        const currentUser = JSON.parse(localStorage.getItem(STORAGE.CURRENT_USER));
+        document.getElementById('adminName').textContent = currentUser.name;
+        
+        loadStats();
+        loadUsers();
+        loadListings();
+    }
+
+    // ============= CHECK IF ALREADY LOGGED IN =============
+    function checkAlreadyLoggedIn() {
+        const currentUser = localStorage.getItem(STORAGE.CURRENT_USER);
+        if (currentUser) {
+            const user = JSON.parse(currentUser);
+            if (user.role === 'admin') {
+                showDashboard();
+            }
+        }
+    }
+
+    // ============= LOAD DATA =============
+    function loadStats() {
+        const users = getUsers();
+        const listings = getListings();
+        const reviews = getReviews();
+        const favourites = getFavourites();
+        
+        let totalFavs = 0;
+        Object.keys(favourites).forEach(key => totalFavs += favourites[key].length);
+        
+        document.getElementById('totalUsers').textContent = users.length;
+        document.getElementById('totalListings').textContent = listings.length;
+        document.getElementById('totalReviews').textContent = reviews.length;
+        document.getElementById('totalFavourites').textContent = totalFavs;
+    }
+
+    function loadUsers() {
+        const users = getUsers();
+        displayUsersTable(users);
+    }
+
+    function displayUsersTable(users) {
+        const tbody = document.getElementById('usersTable');
+        if (!tbody) return;
+        
+        tbody.innerHTML = users.map(u => `
+            <tr>
+                <td>${u.id}</td>
+                <td>${u.name}</td>
+                <td>${u.email}</td>
+                <td><span class="badge badge-${u.role}">${u.role}</span></td>
+                <td>
+                    <button class="btn btn-danger btn-sm" onclick="deleteUser(${u.id})">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function filterUsers() {
+        const search = document.getElementById('userSearch').value.toLowerCase();
+        const users = getUsers();
+        const filtered = users.filter(u => 
+            u.name.toLowerCase().includes(search) || 
+            u.email.toLowerCase().includes(search)
+        );
+        displayUsersTable(filtered);
+    }
+
+    function deleteUser(id) {
+        if (confirm('Delete this user?')) {
+            let users = getUsers();
+            users = users.filter(u => u.id !== id);
+            saveUsers(users);
+            loadUsers();
+            loadStats();
+            showAlert('User deleted!', 'success');
+        }
+    }
+
+    function loadListings() {
+        const listings = getListings();
+        displayListingsTable(listings);
+    }
+
+    function displayListingsTable(listings) {
+        const tbody = document.getElementById('listingsTable');
+        if (!tbody) return;
+        
+        tbody.innerHTML = listings.map(l => `
+            <tr>
+                <td>${l.id}</td>
+                <td>${l.title}</td>
+                <td>£${l.price}</td>
+                <td>${l.location}</td>
+                <td><span class="badge badge-active">${l.status}</span></td>
+                <td>
+                    <button class="btn btn-danger btn-sm" onclick="deleteListing(${l.id})">Delete</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function filterListings() {
+        const search = document.getElementById('listingSearch').value.toLowerCase();
+        const listings = getListings();
+        const filtered = listings.filter(l => 
+            l.title.toLowerCase().includes(search) || 
+            l.location.toLowerCase().includes(search)
+        );
+        displayListingsTable(filtered);
+    }
+
+    function deleteListing(id) {
+        if (confirm('Delete this listing?')) {
+            let listings = getListings();
+            listings = listings.filter(l => l.id !== id);
+            saveListings(listings);
+            loadListings();
+            loadStats();
+            showAlert('Listing deleted!', 'success');
+        }
+    }
+
+    // ============= MODALS =============
+    function openAddUserModal() {
+        document.getElementById('addUserModal').classList.add('active');
+    }
+
+    function openAddListingModal() {
+        document.getElementById('addListingModal').classList.add('active');
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).classList.remove('active');
+    }
+
+    // Add User Form
+    document.getElementById('addUserForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const users = getUsers();
+        const newUser = {
+            id: Date.now(),
+            name: document.getElementById('userName').value,
+            email: document.getElementById('userEmail').value,
+            password: document.getElementById('userPassword').value,
+            role: document.getElementById('userRole').value
+        };
+        users.push(newUser);
+        saveUsers(users);
+        loadUsers();
+        loadStats();
+        closeModal('addUserModal');
+        showAlert('User added!', 'success');
+        this.reset();
+    });
+
+    // Add Listing Form
+    document.getElementById('addListingForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        const listings = getListings();
+        const newListing = {
+            id: Date.now(),
+            title: document.getElementById('listingTitle').value,
+            price: parseInt(document.getElementById('listingPrice').value),
+            location: document.getElementById('listingLocation').value,
+            description: document.getElementById('listingDescription').value,
+            status: 'active'
+        };
+        listings.push(newListing);
+        saveListings(listings);
+        loadListings();
+        loadStats();
+        closeModal('addListingModal');
+        showAlert('Listing added!', 'success');
+        this.reset();
+    });
+
+    // Logout
+    function logout() {
+        localStorage.removeItem(STORAGE.CURRENT_USER);
+        document.getElementById('loginPage').style.display = 'flex';
+        document.getElementById('dashboardPage').style.display = 'none';
+        document.getElementById('loginForm').reset();
+        showAlert('Logged out successfully!', 'success');
+    }
+
+    // Close modal on escape key
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.classList.remove('active');
+            });
+        }
+    });
+
+    // Initialize
+    initializeData();
+    checkAlreadyLoggedIn();
+    document.getElementById('loginForm').addEventListener('submit', handleLogin);
+</script>
+
+</body>
+</html>
